@@ -1,0 +1,52 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+import { coach } from "./coach";
+
+const explanation = "Mumbai returns first. Delhi overwrites it.";
+const input = { lessonId: "race-search", explanation, outputLocale: "en-IN", stage: "diagnose" };
+const feedback = {
+  concepts: [
+    { id: "C1", status: "missing", evidence: "" },
+    { id: "C2", status: "present", evidence: "Mumbai returns first." },
+    { id: "C3", status: "present", evidence: "Delhi overwrites it." },
+    { id: "C4", status: "missing", evidence: "" },
+  ],
+  feedback: "You identified the response ordering and overwrite.",
+  nextQuestion: "What is the latest user intent?",
+};
+
+function mockProvider(content: unknown) {
+  vi.stubEnv("SARVAM_API_KEY", "test-only-key");
+  return vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
+    model: "sarvam-105b", choices: [{ finish_reason: "stop", message: { content: JSON.stringify(content) } }],
+  })));
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("coach provider contract", () => {
+  it("requests structured output and returns validated provider feedback", async () => {
+    mockProvider(feedback);
+    const result = await coach(input);
+    expect(result.source).toBe("live");
+    expect(result.concepts).toEqual(feedback.concepts);
+    const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
+    expect(body.response_format.type).toBe("json_schema");
+    expect(body.response_format.json_schema.schema.required).toEqual(["concepts", "feedback", "nextQuestion"]);
+  });
+
+  it("rejects the concept-only object that caused the reported 502", async () => {
+    mockProvider({ C1: { status: "present", evidence: "" } });
+    await expect(coach(input)).rejects.toThrow("SARVAM_INVALID_RESPONSE");
+  });
+
+  it("rejects invented evidence even when the JSON shape is correct", async () => {
+    mockProvider({ ...feedback, concepts: feedback.concepts.map(c => c.id === "C2" ? { ...c, evidence: "invented quote" } : c) });
+    await expect(coach(input)).rejects.toThrow("SARVAM_INVALID_RESPONSE");
+  });
+});
