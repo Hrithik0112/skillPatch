@@ -306,3 +306,6 @@ textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; resi
 .database-feature { margin-bottom: 48px; }
 .database-feature h2 { font: 500 36px/1.1 Georgia,serif; margin: 12px 0; }
 .database-feature .button { margin-top: 16px; }
+
+.category-lesson-select { display: flex; align-items: center; gap: 10px; max-width: 100%; font-size: 13px; }
+.category-lesson-select select { min-width: 0; max-width: 100%; padding: 8px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); color: var(--ink); }
