@@ -14,7 +14,7 @@ export default function Home() {
         <div className="poster-type">
           <p className="context">The debugging practice room</p>
           <h1>Get inside<br />the bug.</h1>
-          <p className="summary">Run a broken search. Inspect the requests. Explain the moment the screen went wrong.</p>
+          <p className="summary">Reproduce bugs in interfaces and databases. Inspect the evidence, explain the cause, and verify your repair.</p>
           <Button asChild><Link href="/lab">Enter the lab <span aria-hidden="true">↗</span></Link></Button>
         </div>
         <figure className="orbit" aria-label="Two overlapping search requests. Mumbai finishes first, Delhi finishes last.">
@@ -23,13 +23,14 @@ export default function Home() {
         </figure>
       </section>
       <section className="landing-labs" aria-label="Featured labs">
-        <div className="landing-labs-heading"><div><p className="context">THE CASE FILES</p><h2>Three small bugs. Better instincts.</h2></div><Button variant="outline" asChild><Link href="/labs">Browse all labs ↗</Link></Button></div>
+        <div className="landing-labs-heading"><div><p className="context">THE CASE FILES</p><h2>Real bugs. Better instincts.</h2></div><Button variant="outline" asChild><Link href="/labs">Browse all labs ↗</Link></Button></div>
         <div className="landing-labs-grid">
           <article className="case-file"><span className="file-index">Lab 01</span><div><p className="context">Asynchronous JavaScript</p><h3>The search that lies</h3><p>Why does a search for Mumbai show India Gate?</p></div><Button variant="outline" asChild><Link href="/lab">Open case ↗</Link></Button></article>
           <article className="case-file"><span className="file-index">Lab 02</span><div><p className="context">React state</p><h3>The callback remembers</h3><p>Why do two delayed increments become one?</p></div><Button variant="outline" asChild><Link href="/lab/stale-closures">Open case ↗</Link></Button></article>
           <article className="case-file"><span className="file-index">Lab 03</span><div><p className="context">Request handling</p><h3>One click, two tasks</h3><p>How does a slow save create duplicates?</p></div><Button variant="outline" asChild><Link href="/lab/duplicate-requests">Open case ↗</Link></Button></article>
         </div>
       </section>
+      <section className="database-feature notebook"><p className="context">NEW CATEGORY / DATABASES AND DATA ACCESS</p><h2>Go beneath the interface.</h2><p>Four labs covering N+1 queries, missing indexes, lost updates, and incomplete transactions.</p><Button variant="outline" asChild><Link href="/labs#database-category">Explore database labs ↗</Link></Button></section>
     </main>
   </>;
 }
