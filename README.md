@@ -124,3 +124,16 @@ The category at `/labs#security-category` contains six routes under `/lab/securi
 - `mass-assignment`: validate and allowlist profile fields after resource authorization.
 
 Each has four scenarios, inert result previews, traces, repair snippets, verification, and a Sarvam rubric. All data is fictional; no real credentials, database queries, raw-HTML sinks, or admin operations are used. The SQL scenario recognizes four fixed fixtures; it is not a SQL parser or injection detector. Markup examples are always rendered through escaped React text. The exposure marker `DEMO_NOT_A_REAL_CREDENTIAL` is intentionally public fictional data. These lessons model defensive policies and do not introduce authentication or authorization for the application itself.
+
+## Deployment and production reliability labs
+
+The category at `/labs#reliability-category` contains six routes under `/lab/reliability/`:
+
+- `safe-migrations`: preserve old/new reads and rollback compatibility with expand/contract.
+- `environment-config`: validate fictional required configuration before readiness.
+- `readiness`: gate traffic until dependency initialization completes.
+- `graceful-shutdown`: drain a worker and preserve unfinished queue jobs for redelivery.
+- `cascading-failures`: compare immediate overload retries with bounded admission and explicit rejection.
+- `observability`: correlate request spans with latency distributions to localize a slow stage.
+
+Each has four scenarios, result previews, execution traces, repair choices, verification, and a Sarvam rubric. All run as browser models with no actual deployments, migrations, shutdown signals, configuration access, or telemetry export. Migration fixtures assume compatible writes and a verified backfill; they do not model DDL locking. Readiness scenarios explicitly assume deferred requests retry when ready. Shutdown models a durable queue with lease-based redelivery and idempotent jobs; it does not promise long jobs finish within the grace period. Overload uses four successful calls per wave with excess calls rejected; real capacity behavior varies. Observability uses serial stage durations and nearest-rank p95 over ten synthetic samples.
