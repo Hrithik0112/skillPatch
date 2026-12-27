@@ -1,24 +1,33 @@
 # SkillPatch
 
-SkillPatch is an interactive debugging lesson about asynchronous search races. The learner sees two simulated requests complete out of order, explains the behavior, and can request rubric-based feedback from Sarvam 105B.
+SkillPatch is an interactive debugging lab for learning why asynchronous search results can arrive out of order. Run the bug, inspect the request timeline, explain what happened, choose a patch, and verify it against seven deterministic scenarios. Then apply the same idea to a profile-switching exercise. Completion is saved on the current browser.
 
 ## Run locally
 
-Requirements: Node.js 20.9 or newer and npm.
+Use Node.js 22 or newer and npm.
 
 ```bash
-npm install
+npm ci
 cp .env.example .env.local
-# Set SARVAM_API_KEY in .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. Select **Start debugging** to open the lab, then click **Reproduce the bug**: Delhi starts first, Mumbai starts 150 ms later and resolves at 350 ms, then Delhi resolves at 900 ms and overwrites the result. Enter an explanation and select **Get coach feedback** to make a live Sarvam request. The provider key stays on the server. No fixture coaching is displayed as live.
+Open http://localhost:3000/lab. Set `SARVAM_API_KEY` in `.env.local` to enable the optional live features. Without a key, the simulation, patch verification, and transfer exercise still work.
 
-## Setup and scope
+- **Saaras v4** transcribes a microphone clip of up to 25 seconds into editable text.
+- **Sarvam 105B** reviews the explanation in English or Hindi and asks a follow-up question.
+- **Bulbul v4 Flash** prepares audio of that question on request.
 
-- `SARVAM_API_KEY` is required for model feedback.
-- `SARVAM_CHAT_MODEL` defaults to `sarvam-105b`.
-- The browser sends only the lesson ID, explanation and selected output locale. Lesson rubric and model settings stay server-side.
-- Current checkpoint slice: simulator and typed coaching. Patch verification, transfer, voice, persistent progress, shared quotas and public deployment are not implemented yet.
-- The coach is advisory. This slice does not verify a repair or grant a lesson pass.
+Recording requires localhost or HTTPS and microphone permission. The recording is sent to Sarvam for transcription. SkillPatch stores the completion flag in the browser and does not persist raw recordings or explanations. The coach is advisory. Patch results come from the simulator's observed commits and errors.
+
+## Deploy on Vercel
+
+Set `SARVAM_API_KEY`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN` as server environment variables in each applicable environment. Set `SARVAM_DAILY_REQUEST_LIMIT` to the daily request allowance if you want to change the default of 100. The allowance is shared across coaching, transcription, and speech. Each route also has its own per-client minute limit. Deployments sharing the same Redis store share the daily allowance.
+
+A deployed instance requires Redis for live calls. For a preview protected by Vercel Authentication, you can explicitly set `ALLOW_IN_MEMORY_QUOTA=1` without Redis. The in-memory allowance is per instance and does not enforce the shared daily limit.
+
+## Verification and demo
+
+Use `npm test`, `npm run lint`, and `npm run build`. The [coach evaluation](docs/coach-evaluation.md) includes the measured results and rerun command.
+
+For a 60–90 second final demo, start in the lab and run the searches. Show how Delhi replaces Mumbai, then record or type a brief explanation and show the coach's question. Try the debounce patch, show a failing case, switch to the request identity guard, and show all seven checks passing. Finish by answering the profile-switching exercise. Include the working deployment URL and repository link with the video.

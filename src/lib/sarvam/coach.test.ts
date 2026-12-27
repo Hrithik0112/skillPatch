@@ -17,6 +17,12 @@ const feedback = {
   nextQuestion: "What is the latest user intent?",
 };
 
+const providerFeedback = {
+  ...Object.fromEntries(feedback.concepts.map(({ id, ...concept }) => [id, concept])),
+  feedback: feedback.feedback,
+  nextQuestion: feedback.nextQuestion,
+};
+
 function mockProvider(content: unknown) {
   vi.stubEnv("SARVAM_API_KEY", "test-only-key");
   return vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
@@ -31,13 +37,13 @@ afterEach(() => {
 
 describe("coach provider contract", () => {
   it("requests structured output and returns validated provider feedback", async () => {
-    mockProvider(feedback);
+    mockProvider(providerFeedback);
     const result = await coach(input);
     expect(result.source).toBe("live");
     expect(result.concepts).toEqual(feedback.concepts);
     const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
     expect(body.response_format.type).toBe("json_schema");
-    expect(body.response_format.json_schema.schema.required).toEqual(["concepts", "feedback", "nextQuestion"]);
+    expect(body.response_format.json_schema.schema.required).toEqual(["C1", "C2", "C3", "C4", "feedback", "nextQuestion"]);
   });
 
   it("rejects the concept-only object that caused the reported 502", async () => {
@@ -45,8 +51,9 @@ describe("coach provider contract", () => {
     await expect(coach(input)).rejects.toThrow("SARVAM_INVALID_RESPONSE");
   });
 
-  it("rejects invented evidence even when the JSON shape is correct", async () => {
-    mockProvider({ ...feedback, concepts: feedback.concepts.map(c => c.id === "C2" ? { ...c, evidence: "invented quote" } : c) });
-    await expect(coach(input)).rejects.toThrow("SARVAM_INVALID_RESPONSE");
+  it("omits invented evidence and marks the concept uncertain", async () => {
+    mockProvider({ ...providerFeedback, C2: { status: "present", evidence: "invented quote" } });
+    const result = await coach(input);
+    expect(result.concepts[1]).toEqual({ id: "C2", status: "partial", evidence: "" });
   });
 });
