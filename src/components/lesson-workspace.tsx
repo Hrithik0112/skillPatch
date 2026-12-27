@@ -14,7 +14,9 @@ import { apiIds, apiLabs, type ApiId } from "@/lib/labs/api";
 
 import { performanceIds, performanceLabs, type PerformanceId } from "@/lib/labs/performance";
 
-type LessonId = "stale-closures" | "duplicate-requests" | DatabaseId | ApiId | PerformanceId;
+import { distributedIds, distributedLabs, type DistributedId } from "@/lib/labs/distributed";
+
+type LessonId = "stale-closures" | "duplicate-requests" | DatabaseId | ApiId | PerformanceId | DistributedId;
 type Feedback = {
   concepts: { id: string; status: "present" | "partial" | "missing"; evidence: string }[];
   feedback: string;
@@ -64,7 +66,7 @@ export function LessonWorkspace({ lessonId, number, title, topic, prompt, childr
       </div>
       <nav className="lesson-tabs" aria-label="Choose a lab">
         <Link href="/labs">Practice library</Link>
-        {performanceIds.includes(lessonId as PerformanceId) ? <label className="category-lesson-select">Performance lab <select aria-label="Choose a caching and performance lab" value={lessonId} onChange={event => router.push(`/lab/performance/${event.target.value}`)}>{performanceIds.map(id => <option key={id} value={id}>{performanceLabs[id].number} · {performanceLabs[id].title}</option>)}</select></label> : apiIds.includes(lessonId as ApiId) ? <label className="category-lesson-select">API lab <select aria-label="Choose an API lab" value={lessonId} onChange={event => { router.push(`/lab/api/${event.target.value}`); }}>{apiIds.map(id => <option key={id} value={id}>{apiLabs[id].number} · {apiLabs[id].title}</option>)}</select></label> : databaseIds.includes(lessonId as DatabaseId) ? databaseIds.map(id => <Link key={id} href={`/lab/database/${id}`} aria-current={lessonId === id ? "page" : undefined}>{databaseLabs[id].number} · {databaseLabs[id].title}</Link>) : <><Link href="/lab">01 · Search race</Link>
+        {distributedIds.includes(lessonId as DistributedId) ? <label className="category-lesson-select">Distributed systems lab <select aria-label="Choose a concurrency and distributed systems lab" value={lessonId} onChange={event => router.push(`/lab/distributed/${event.target.value}`)}>{distributedIds.map(id => <option key={id} value={id}>{distributedLabs[id].number} · {distributedLabs[id].title}</option>)}</select></label> : performanceIds.includes(lessonId as PerformanceId) ? <label className="category-lesson-select">Performance lab <select aria-label="Choose a caching and performance lab" value={lessonId} onChange={event => router.push(`/lab/performance/${event.target.value}`)}>{performanceIds.map(id => <option key={id} value={id}>{performanceLabs[id].number} · {performanceLabs[id].title}</option>)}</select></label> : apiIds.includes(lessonId as ApiId) ? <label className="category-lesson-select">API lab <select aria-label="Choose an API lab" value={lessonId} onChange={event => { router.push(`/lab/api/${event.target.value}`); }}>{apiIds.map(id => <option key={id} value={id}>{apiLabs[id].number} · {apiLabs[id].title}</option>)}</select></label> : databaseIds.includes(lessonId as DatabaseId) ? databaseIds.map(id => <Link key={id} href={`/lab/database/${id}`} aria-current={lessonId === id ? "page" : undefined}>{databaseLabs[id].number} · {databaseLabs[id].title}</Link>) : <><Link href="/lab">01 · Search race</Link>
         <Link href="/lab/stale-closures" aria-current={lessonId === "stale-closures" ? "page" : undefined}>02 · Stale closures</Link>
         <Link href="/lab/duplicate-requests" aria-current={lessonId === "duplicate-requests" ? "page" : undefined}>03 · Duplicate requests</Link></>}
       </nav>
