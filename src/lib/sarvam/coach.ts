@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { reliabilityIds, reliabilityLabs } from "../labs/reliability";
 import { securityIds, securityLabs } from "../labs/security";
 import { frontendIds, frontendLabs } from "../labs/frontend";
 import { distributedIds, distributedLabs } from "../labs/distributed";
@@ -8,7 +9,7 @@ import { apiIds, apiLabs } from "../labs/api";
 import { databaseIds, databaseLabs } from "../labs/database";
 
 export const inputSchema = z.object({
-  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests", ...databaseIds, ...apiIds, ...performanceIds, ...distributedIds, ...frontendIds, ...securityIds]),
+  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests", ...databaseIds, ...apiIds, ...performanceIds, ...distributedIds, ...frontendIds, ...securityIds, ...reliabilityIds]),
   explanation: z.string().trim().min(1).max(2000),
   outputLocale: z.enum(["en-IN", "hi-IN"]).default("en-IN"),
   stage: z.enum(["diagnose", "transfer"]).default("diagnose"),
@@ -68,7 +69,9 @@ const lessonRubrics = {
 
 export async function coach(raw: unknown) {
   const input = inputSchema.parse(raw);
-  const lesson = securityIds.includes(input.lessonId as typeof securityIds[number])
+  const lesson = reliabilityIds.includes(input.lessonId as typeof reliabilityIds[number])
+    ? (() => { const lab = reliabilityLabs[input.lessonId as typeof reliabilityIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
+    : securityIds.includes(input.lessonId as typeof securityIds[number])
     ? (() => { const lab = securityLabs[input.lessonId as typeof securityIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
     : frontendIds.includes(input.lessonId as typeof frontendIds[number])
     ? (() => { const lab = frontendLabs[input.lessonId as typeof frontendIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
