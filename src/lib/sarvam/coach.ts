@@ -1,9 +1,10 @@
 import "server-only";
 import { z } from "zod";
-import { databaseIds, databaseLabs } from "@/lib/labs/database";
+import { apiIds, apiLabs } from "../labs/api";
+import { databaseIds, databaseLabs } from "../labs/database";
 
 export const inputSchema = z.object({
-  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests", ...databaseIds]),
+  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests", ...databaseIds, ...apiIds]),
   explanation: z.string().trim().min(1).max(2000),
   outputLocale: z.enum(["en-IN", "hi-IN"]).default("en-IN"),
   stage: z.enum(["diagnose", "transfer"]).default("diagnose"),
@@ -63,7 +64,9 @@ const lessonRubrics = {
 
 export async function coach(raw: unknown) {
   const input = inputSchema.parse(raw);
-  const lesson = databaseIds.includes(input.lessonId as typeof databaseIds[number])
+  const lesson = apiIds.includes(input.lessonId as typeof apiIds[number])
+    ? (() => { const lab = apiLabs[input.lessonId as typeof apiIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
+    : databaseIds.includes(input.lessonId as typeof databaseIds[number])
     ? (() => { const lab = databaseLabs[input.lessonId as typeof databaseIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
     : lessonRubrics[input.lessonId as keyof typeof lessonRubrics];
   const apiKey = process.env.SARVAM_API_KEY;

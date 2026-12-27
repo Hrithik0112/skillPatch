@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,9 @@ import { RecordExplanation, SpokenHint } from "@/components/voice";
 
 import { databaseIds, databaseLabs, type DatabaseId } from "@/lib/labs/database";
 
-type LessonId = "stale-closures" | "duplicate-requests" | DatabaseId;
+import { apiIds, apiLabs, type ApiId } from "@/lib/labs/api";
+
+type LessonId = "stale-closures" | "duplicate-requests" | DatabaseId | ApiId;
 type Feedback = {
   concepts: { id: string; status: "present" | "partial" | "missing"; evidence: string }[];
   feedback: string;
@@ -27,6 +30,7 @@ export function LessonWorkspace({ lessonId, number, title, topic, prompt, childr
   children: ReactNode;
   checks: ReactNode;
 }) {
+  const router = useRouter();
   const [explanation, setExplanation] = useState("");
   const [locale, setLocale] = useState("en-IN");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -58,7 +62,7 @@ export function LessonWorkspace({ lessonId, number, title, topic, prompt, childr
       </div>
       <nav className="lesson-tabs" aria-label="Choose a lab">
         <Link href="/labs">Practice library</Link>
-        {databaseIds.includes(lessonId as DatabaseId) ? databaseIds.map(id => <Link key={id} href={`/lab/database/${id}`} aria-current={lessonId === id ? "page" : undefined}>{databaseLabs[id].number} · {databaseLabs[id].title}</Link>) : <><Link href="/lab">01 · Search race</Link>
+        {apiIds.includes(lessonId as ApiId) ? <label className="category-lesson-select">API lab <select aria-label="Choose an API lab" value={lessonId} onChange={event => { router.push(`/lab/api/${event.target.value}`); }}>{apiIds.map(id => <option key={id} value={id}>{apiLabs[id].number} · {apiLabs[id].title}</option>)}</select></label> : databaseIds.includes(lessonId as DatabaseId) ? databaseIds.map(id => <Link key={id} href={`/lab/database/${id}`} aria-current={lessonId === id ? "page" : undefined}>{databaseLabs[id].number} · {databaseLabs[id].title}</Link>) : <><Link href="/lab">01 · Search race</Link>
         <Link href="/lab/stale-closures" aria-current={lessonId === "stale-closures" ? "page" : undefined}>02 · Stale closures</Link>
         <Link href="/lab/duplicate-requests" aria-current={lessonId === "duplicate-requests" ? "page" : undefined}>03 · Duplicate requests</Link></>}
       </nav>

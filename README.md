@@ -48,3 +48,20 @@ The Databases and data access category at `/labs#database-category` contains fou
 - `/lab/database/transactions`: inject a credit failure and compare independent commits with transaction rollback.
 
 Each includes configurable inputs, execution evidence, repair snippets, four verification scenarios, and a dedicated Sarvam coaching rubric. These are deterministic teaching models, not live database benchmarks. The index model uses binary search; actual database plans and costs vary.
+
+## APIs and external services labs
+
+Find ten API labs at `/labs#api-category`, with routes under `/lab/api/`:
+
+- `idempotent-retries`: duplicate operations after a response is lost.
+- `timeouts`: bound dependency waits and release local resources.
+- `retry-storms`: spread synchronized retries using illustrative jitter.
+- `sequential-requests`: parallelize independent widget reads.
+- `bounded-concurrency`: limit active upstream requests.
+- `input-validation`: reject invalid quantities before side effects.
+- `http-errors`: check HTTP status before displaying success.
+- `contract-drift`: normalize supported response shapes and reject malformed data.
+- `response-limits`: bound page size and return continuation cursors.
+- `distributed-rate-limits`: share quota counters across instances.
+
+Each has four configurable scenarios, execution traces, original and repaired snippets, verification, and a dedicated Sarvam rubric. Simulations do not call external services. Retry jitter uses fixed offsets to make observations reproducible; actual random jitter does not guarantee even spreading. Snippets illustrate patterns and may use named teaching helpers, rather than runnable provider SDKs.
