@@ -80,3 +80,20 @@ The category at `/labs#performance-category` contains eight routes under `/lab/p
 - `serialization`: compare actual UTF-8 JSON bytes for full records and projected summaries.
 
 Each includes four scenarios, traces, repair snippets, verification, and a Sarvam rubric. These browser models do not run CPU-intensive benchmarks or real service loads. Event-loop milliseconds and algorithm work units are illustrative; serialization counts encoded bytes. Singleflight is scoped to one process and successful loads; cleanup on failure and distributed coordination are explained as additional requirements. Cache capacity uses entry count, not a byte-size bound.
+
+## Concurrency and distributed systems labs
+
+The category at `/labs#distributed-category` contains ten routes under `/lab/distributed/`:
+
+- `check-then-act`: prevent overselling with an atomic conditional reservation.
+- `event-ordering`: ignore stale versioned order snapshots.
+- `duplicate-messages`: atomically deduplicate a credit and its message ID.
+- `transactional-outbox`: recover publishing after a crash or broker outage.
+- `replica-lag`: route immediate confirmation reads to the primary.
+- `poison-messages`: quarantine a malformed head job after bounded retries.
+- `backpressure`: bound queued work without dropping jobs.
+- `lease-expiry`: reject an old lease holder's writes using resource-side fencing.
+- `clock-skew`: order updates with authoritative entity revisions.
+- `partial-failure`: compensate completed workflow steps and retry a failed refund.
+
+Each has four deterministic scenarios, traces, original and repaired snippets, invariant checks, and a dedicated Sarvam rubric. These models do not run actual services, queues, or distributed locks. Events are full snapshots, not deltas; the backpressure example permits the producer to wait; lock fencing assumes reliably ordered tokens enforced atomically by the resource. Outbox and deduplication do not promise exactly-once external effects. Compensation models eventual recovery with durable pending state, not a global atomic transaction.
