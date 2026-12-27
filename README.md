@@ -111,3 +111,16 @@ The category at `/labs#frontend-category` groups the three original labs (search
 - `state-sources`: keep URL, selected filter, and loaded rows consistent.
 
 Each new lab includes four scenarios, an illustrative UI-state preview, traces, repair choices, verification, and its own Sarvam rubric. These are deterministic models of React behavior and event scheduling; they do not trigger real render loops, leaked intervals, or network requests. Effect counts assume committed renders without development Strict Mode replays. Mutation models a same-reference setter bailout without unrelated rerenders. Optimistic mutations are sequential; overlapping operations require operation-aware reconciliation. Debouncing does not itself solve races between requests that have already started.
+
+## Security and access control labs
+
+The category at `/labs#security-category` contains six routes under `/lab/security/`:
+
+- `resource-ownership`: scope document reads by trusted user and tenant identity.
+- `role-checks`: enforce server roles and ignore request-body role claims.
+- `parameterized-queries`: compare concatenated SQL with bound literal values.
+- `safe-rendering`: render untrusted comments as text, not raw HTML.
+- `secret-exposure`: inspect fictional client/config/log/URL artifacts for a demo marker.
+- `mass-assignment`: validate and allowlist profile fields after resource authorization.
+
+Each has four scenarios, inert result previews, traces, repair snippets, verification, and a Sarvam rubric. All data is fictional; no real credentials, database queries, raw-HTML sinks, or admin operations are used. The SQL scenario recognizes four fixed fixtures; it is not a SQL parser or injection detector. Markup examples are always rendered through escaped React text. The exposure marker `DEMO_NOT_A_REAL_CREDENTIAL` is intentionally public fictional data. These lessons model defensive policies and do not introduce authentication or authorization for the application itself.
