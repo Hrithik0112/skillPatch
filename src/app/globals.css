@@ -309,3 +309,6 @@ textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; resi
 
 .category-lesson-select { display: flex; align-items: center; gap: 10px; max-width: 100%; font-size: 13px; }
 .category-lesson-select select { min-width: 0; max-width: 100%; padding: 8px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); color: var(--ink); }
+
+.frontend-preview { padding: 16px; margin: 16px 0; border: 1px solid var(--edge); border-radius: 10px; background: var(--base); overflow-wrap: anywhere; }
+.frontend-preview p { margin: 6px 0; }

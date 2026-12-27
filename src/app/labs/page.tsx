@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { frontendIds, frontendLabs } from "@/lib/labs/frontend";
 import { distributedIds, distributedLabs } from "@/lib/labs/distributed";
 import { performanceIds, performanceLabs } from "@/lib/labs/performance";
 import { apiIds, apiLabs } from "@/lib/labs/api";
@@ -19,11 +20,11 @@ export default function Labs() {
       <p className="context">SKILLPATCH / PRACTICE LIBRARY</p>
       <h1>Choose a bug to untangle.</h1>
       <p className="labs-intro">Hands-on debugging labs for application state, databases, APIs, caching, performance, and distributed systems.</p>
-      <h2 className="lab-category-heading">Application state and requests</h2>
+      <h2 id="frontend-category" className="lab-category-heading">Frontend and application state</h2><p>Ten labs covering asynchronous UI, React identity, effects, and state consistency.</p>
       <div className="labs-grid">{labs.map(lab => <article className="lab-directory-card" key={lab.number}>
         <span className="file-index">Lab {lab.number}</span><p className="context">{lab.topic}</p><h2>{lab.title}</h2><p>{lab.description}</p>
         <Button variant="outline" asChild><Link href={lab.href}>Open lab ↗</Link></Button>
-      </article>)}</div>
+      </article>)}{frontendIds.map(id => { const lab = frontendLabs[id]; return <article className="lab-directory-card" key={id}><span className="file-index">Lab {lab.number}</span><p className="context">Frontend and application state</p><h2>{lab.title}</h2><p>{lab.description}</p><Button variant="outline" asChild><Link href={`/lab/frontend/${id}`}>Open lab ↗</Link></Button></article>; })}</div>
       <section aria-labelledby="database-category"><h2 id="database-category" className="lab-category-heading">Databases and data access</h2><p>Inspect reads, concurrency, and partial writes in four deterministic simulations.</p><div className="labs-grid">{databaseIds.map(id => { const lab = databaseLabs[id]; return <article className="lab-directory-card" key={id}><span className="file-index">Lab {lab.number}</span><p className="context">Databases and data access</p><h2>{lab.title}</h2><p>{lab.description}</p><Button variant="outline" asChild><Link href={`/lab/database/${id}`}>Open lab ↗</Link></Button></article>; })}</div></section>
       <section aria-labelledby="api-category"><h2 id="api-category" className="lab-category-heading">APIs and external services</h2><p>Ten labs for request correctness, dependency failures, and service capacity.</p><div className="labs-grid">{apiIds.map(id => { const lab = apiLabs[id]; return <article className="lab-directory-card" key={id}><span className="file-index">Lab {lab.number}</span><p className="context">APIs and external services</p><h2>{lab.title}</h2><p>{lab.description}</p><Button variant="outline" asChild><Link href={`/lab/api/${id}`}>Open lab ↗</Link></Button></article>; })}</div></section>
       <section aria-labelledby="performance-category"><h2 id="performance-category" className="lab-category-heading">Caching and performance</h2><p>Eight labs for cache correctness, resource cleanup, and work that grows with your data.</p><div className="labs-grid">{performanceIds.map(id => { const lab = performanceLabs[id]; return <article className="lab-directory-card" key={id}><span className="file-index">Lab {lab.number}</span><p className="context">Caching and performance</p><h2>{lab.title}</h2><p>{lab.description}</p><Button variant="outline" asChild><Link href={`/lab/performance/${id}`}>Open lab ↗</Link></Button></article>; })}</div></section>

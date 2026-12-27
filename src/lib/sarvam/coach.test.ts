@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { coach } from "./coach";
+import { frontendIds, frontendLabs } from "../labs/frontend";
 import { distributedIds, distributedLabs } from "../labs/distributed";
 import { performanceIds, performanceLabs } from "../labs/performance";
 import { apiIds, apiLabs } from "../labs/api";
@@ -93,6 +94,18 @@ describe("distributed systems lesson coaching", () => {
       const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
       expect(body.messages[0].content).toContain(distributedLabs[lessonId].concepts);
       expect(body.messages[0].content).toContain(distributedLabs[lessonId].description);
+    });
+  }
+});
+
+describe("frontend lesson coaching", () => {
+  for (const lessonId of frontendIds) {
+    it(`uses the ${lessonId} rubric`, async () => {
+      mockProvider(providerFeedback);
+      await coach({ ...input, lessonId });
+      const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
+      expect(body.messages[0].content).toContain(frontendLabs[lessonId].concepts);
+      expect(body.messages[0].content).toContain(frontendLabs[lessonId].description);
     });
   }
 });

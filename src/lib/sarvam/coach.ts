@@ -1,12 +1,13 @@
 import "server-only";
 import { z } from "zod";
+import { frontendIds, frontendLabs } from "../labs/frontend";
 import { distributedIds, distributedLabs } from "../labs/distributed";
 import { performanceIds, performanceLabs } from "../labs/performance";
 import { apiIds, apiLabs } from "../labs/api";
 import { databaseIds, databaseLabs } from "../labs/database";
 
 export const inputSchema = z.object({
-  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests", ...databaseIds, ...apiIds, ...performanceIds, ...distributedIds]),
+  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests", ...databaseIds, ...apiIds, ...performanceIds, ...distributedIds, ...frontendIds]),
   explanation: z.string().trim().min(1).max(2000),
   outputLocale: z.enum(["en-IN", "hi-IN"]).default("en-IN"),
   stage: z.enum(["diagnose", "transfer"]).default("diagnose"),
@@ -66,7 +67,9 @@ const lessonRubrics = {
 
 export async function coach(raw: unknown) {
   const input = inputSchema.parse(raw);
-  const lesson = distributedIds.includes(input.lessonId as typeof distributedIds[number])
+  const lesson = frontendIds.includes(input.lessonId as typeof frontendIds[number])
+    ? (() => { const lab = frontendLabs[input.lessonId as typeof frontendIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
+    : distributedIds.includes(input.lessonId as typeof distributedIds[number])
     ? (() => { const lab = distributedLabs[input.lessonId as typeof distributedIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
     : performanceIds.includes(input.lessonId as typeof performanceIds[number])
     ? (() => { const lab = performanceLabs[input.lessonId as typeof performanceIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
