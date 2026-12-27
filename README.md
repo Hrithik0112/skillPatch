@@ -65,3 +65,18 @@ Find ten API labs at `/labs#api-category`, with routes under `/lab/api/`:
 - `distributed-rate-limits`: share quota counters across instances.
 
 Each has four configurable scenarios, execution traces, original and repaired snippets, verification, and a dedicated Sarvam rubric. Simulations do not call external services. Retry jitter uses fixed offsets to make observations reproducible; actual random jitter does not guarantee even spreading. Snippets illustrate patterns and may use named teaching helpers, rather than runnable provider SDKs.
+
+## Caching and performance labs
+
+The category at `/labs#performance-category` contains eight routes under `/lab/performance/`:
+
+- `stale-cache`: invalidate a profile cache after committed edits.
+- `cache-stampede`: coalesce simultaneous successful loads for one key in one process.
+- `cache-keys`: isolate cached category filters with complete keys.
+- `cache-eviction`: enforce capacity and refresh LRU recency on hits.
+- `event-loop`: model task yields during CPU work, preserving total work.
+- `memory-leaks`: clean up exact listener identities after unmount.
+- `algorithm-complexity`: compare repeated scans with a Set while preserving results.
+- `serialization`: compare actual UTF-8 JSON bytes for full records and projected summaries.
+
+Each includes four scenarios, traces, repair snippets, verification, and a Sarvam rubric. These browser models do not run CPU-intensive benchmarks or real service loads. Event-loop milliseconds and algorithm work units are illustrative; serialization counts encoded bytes. Singleflight is scoped to one process and successful loads; cleanup on failure and distributed coordination are explained as additional requirements. Cache capacity uses entry count, not a byte-size bound.
