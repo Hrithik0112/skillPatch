@@ -37,3 +37,14 @@ A deployed instance requires Redis for live calls. For a preview protected by Ve
 Use `npm test`, `npm run lint`, and `npm run build`. The [coach evaluation](docs/coach-evaluation.md) includes the measured results and rerun command.
 
 For a 60–90 second final demo, start in the lab and run the searches. Show how Delhi replaces Mumbai, then record or type a brief explanation and show the coach's question. Try the debounce patch, show a failing case, switch to the request identity guard, and show all seven checks passing. Finish by answering the profile-switching exercise. Include the working deployment URL and repository link with the video.
+
+## Database labs
+
+The Databases and data access category at `/labs#database-category` contains four browser simulations:
+
+- `/lab/database/n-plus-one`: compare one related query per parent with a batched read.
+- `/lab/database/missing-index`: compare a sequential scan with a simplified sorted-index lookup.
+- `/lab/database/lost-updates`: reproduce overlapping read/modify/write operations and compare atomic increments.
+- `/lab/database/transactions`: inject a credit failure and compare independent commits with transaction rollback.
+
+Each includes configurable inputs, execution evidence, repair snippets, four verification scenarios, and a dedicated Sarvam coaching rubric. These are deterministic teaching models, not live database benchmarks. The index model uses binary search; actual database plans and costs vary.

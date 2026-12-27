@@ -297,3 +297,12 @@ textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; resi
   .landing-labs-grid .case-file { min-height: 220px; }
   .lab-directory-card { min-height: 250px; }
 }
+
+.lab-category-heading { margin: 48px 0 12px; font: 500 clamp(28px,4vw,42px)/1.1 Georgia,serif; }
+.database-input { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0; }
+.database-input select { padding: 8px 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.database-disclaimer { margin-top: 14px; font-size: 13px; color: var(--dim); }
+.database-trace { max-height: 300px; overflow: auto; overflow-wrap: anywhere; }
+.database-feature { margin-bottom: 48px; }
+.database-feature h2 { font: 500 36px/1.1 Georgia,serif; margin: 12px 0; }
+.database-feature .button { margin-top: 16px; }

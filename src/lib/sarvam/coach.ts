@@ -1,8 +1,9 @@
 import "server-only";
 import { z } from "zod";
+import { databaseIds, databaseLabs } from "@/lib/labs/database";
 
 export const inputSchema = z.object({
-  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests"]),
+  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests", ...databaseIds]),
   explanation: z.string().trim().min(1).max(2000),
   outputLocale: z.enum(["en-IN", "hi-IN"]).default("en-IN"),
   stage: z.enum(["diagnose", "transfer"]).default("diagnose"),
@@ -62,7 +63,9 @@ const lessonRubrics = {
 
 export async function coach(raw: unknown) {
   const input = inputSchema.parse(raw);
-  const lesson = lessonRubrics[input.lessonId];
+  const lesson = databaseIds.includes(input.lessonId as typeof databaseIds[number])
+    ? (() => { const lab = databaseLabs[input.lessonId as typeof databaseIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
+    : lessonRubrics[input.lessonId as keyof typeof lessonRubrics];
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) throw new Error("SARVAM_NOT_CONFIGURED");
   const model = process.env.SARVAM_CHAT_MODEL || "sarvam-105b";

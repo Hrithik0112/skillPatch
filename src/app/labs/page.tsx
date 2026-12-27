@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { databaseIds, databaseLabs } from "@/lib/labs/database";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 
@@ -14,11 +15,13 @@ export default function Labs() {
     <main className="container labs-page">
       <p className="context">SKILLPATCH / PRACTICE LIBRARY</p>
       <h1>Choose a bug to untangle.</h1>
-      <p className="labs-intro">Small, hands-on labs for the async mistakes that show up in real interfaces.</p>
+      <p className="labs-intro">Hands-on debugging labs for application state, database performance, and data correctness.</p>
+      <h2 className="lab-category-heading">Application state and requests</h2>
       <div className="labs-grid">{labs.map(lab => <article className="lab-directory-card" key={lab.number}>
         <span className="file-index">Lab {lab.number}</span><p className="context">{lab.topic}</p><h2>{lab.title}</h2><p>{lab.description}</p>
         <Button variant="outline" asChild><Link href={lab.href}>Open lab ↗</Link></Button>
       </article>)}</div>
+      <section aria-labelledby="database-category"><h2 id="database-category" className="lab-category-heading">Databases and data access</h2><p>Inspect reads, concurrency, and partial writes in four deterministic simulations.</p><div className="labs-grid">{databaseIds.map(id => { const lab = databaseLabs[id]; return <article className="lab-directory-card" key={id}><span className="file-index">Lab {lab.number}</span><p className="context">Databases and data access</p><h2>{lab.title}</h2><p>{lab.description}</p><Button variant="outline" asChild><Link href={`/lab/database/${id}`}>Open lab ↗</Link></Button></article>; })}</div></section>
     </main>
   </>;
 }
