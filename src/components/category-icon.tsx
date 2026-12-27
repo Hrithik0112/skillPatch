@@ -10,6 +10,7 @@ const palettes: Record<IconName, { top: string; face: string; side: string; shin
   distributed: { top: "#c7b6f3", face: "#9274ca", side: "#60489a", shine: "#f0e8ff" },
   security: { top: "#b7dc98", face: "#7bab60", side: "#4d7545", shine: "#e9ffd5" },
   reliability: { top: "#f5d48a", face: "#d6a852", side: "#936d3b", shine: "#fff1bf" },
+  ai: { top: "#9cdbed", face: "#5aaac7", side: "#356d9a", shine: "#e6fbff" },
 };
 
 export function CategoryIcon({ name, className = "" }: { name: IconName; className?: string }) {
@@ -70,6 +71,16 @@ export function CategoryIcon({ name, className = "" }: { name: IconName; classNa
       <path d="M89 45v30L60 91V60l29-15Z" fill={`url(#side-${name})`} />
       <path d="M37 61 53 70m14-1 16-9M37 72l16 9m14-2 16-9" stroke={color.shine} strokeWidth="2.5" strokeLinecap="round" />
       <path d="m53 43 7-4 7 4-7 4-7-4Z" fill={color.shine} />
+    </g>}
+    {name === "ai" && <g>
+      <path d="m60 24 30 16-30 16-30-16 30-16Z" fill={color.top} />
+      <path d="M30 40v34l30 17V56L30 40Z" fill={`url(#face-${name})`} />
+      <path d="M90 40v34L60 91V56l30-16Z" fill={`url(#side-${name})`} />
+      <path d="m60 32 17 9-17 9-17-9 17-9Z" fill={color.shine} opacity=".9" />
+      <path d="m60 36 10 5-10 5-10-5 10-5Z" fill={color.face} />
+      <path d="m37 57 9 5m-9 4 9 5m37-14-9 5m9 4-9 5" stroke={color.shine} strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M60 15v8M23 36l7 4m67-4-7 4" stroke={color.face} strokeWidth="3" strokeLinecap="round" />
+      <circle cx="60" cy="13" r="3" fill={color.shine} /><circle cx="21" cy="34" r="3" fill={color.shine} /><circle cx="99" cy="34" r="3" fill={color.shine} />
     </g>}
   </svg>;
 }

@@ -7,9 +7,10 @@ import { distributedIds, distributedLabs } from "../labs/distributed";
 import { performanceIds, performanceLabs } from "../labs/performance";
 import { apiIds, apiLabs } from "../labs/api";
 import { databaseIds, databaseLabs } from "../labs/database";
+import { aiIds, aiLabs } from "../labs/ai";
 
 export const inputSchema = z.object({
-  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests", ...databaseIds, ...apiIds, ...performanceIds, ...distributedIds, ...frontendIds, ...securityIds, ...reliabilityIds]),
+  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests", ...databaseIds, ...apiIds, ...performanceIds, ...distributedIds, ...frontendIds, ...securityIds, ...reliabilityIds, ...aiIds]),
   explanation: z.string().trim().min(1).max(2000),
   outputLocale: z.enum(["en-IN", "hi-IN"]).default("en-IN"),
   stage: z.enum(["diagnose", "transfer"]).default("diagnose"),
@@ -69,7 +70,9 @@ const lessonRubrics = {
 
 export async function coach(raw: unknown) {
   const input = inputSchema.parse(raw);
-  const lesson = reliabilityIds.includes(input.lessonId as typeof reliabilityIds[number])
+  const lesson = aiIds.includes(input.lessonId as typeof aiIds[number])
+    ? (() => { const lab = aiLabs[input.lessonId as typeof aiIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
+    : reliabilityIds.includes(input.lessonId as typeof reliabilityIds[number])
     ? (() => { const lab = reliabilityLabs[input.lessonId as typeof reliabilityIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
     : securityIds.includes(input.lessonId as typeof securityIds[number])
     ? (() => { const lab = securityLabs[input.lessonId as typeof securityIds[number]]; return { context: lab.description + " Original implementation: " + lab.code[0], rubric: lab.concepts }; })()
