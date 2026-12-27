@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { coach, inputSchema } from "@/lib/sarvam/coach";
-import { consumeCoachRequest } from "@/lib/rate-limit";
+import { checkProviderQuota } from "@/lib/provider-quota";
 
 export const runtime = "nodejs";
 
@@ -14,20 +14,10 @@ export async function POST(request: Request) {
       error: { code: "INVALID_REQUEST", message: "Enter an explanation of 1–2,000 characters and select a supported lesson and language.", retryable: false },
       requestId,
     }, { status: 400 });
-    const clientKey = request.headers.get("x-real-ip")
-      ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-      ?? "unknown";
-    const limit = consumeCoachRequest(clientKey);
-    if (!limit.allowed) return NextResponse.json({
-      error: { code: "RATE_LIMITED", message: "You’ve reached the coaching limit. Try again in a minute.", retryable: true },
-      requestId,
-    }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
+    const limited = await checkProviderQuota(request, "coach");
+    if (limited) return limited;
     const result = await coach(parsed.data);
-    return NextResponse.json({ ...result, requestId }, { headers: {
-      "RateLimit-Limit": "8",
-      "RateLimit-Remaining": String(limit.remaining),
-      "RateLimit-Reset": String(limit.retryAfterSeconds || 60),
-    } });
+    return NextResponse.json({ ...result, requestId });
   } catch (error) {
     const name = error instanceof Error ? error.message : "";
     if (name === "SARVAM_NOT_CONFIGURED") return NextResponse.json({ error: { code: "COACH_UNAVAILABLE", message: "Add SARVAM_API_KEY to .env.local to enable live coaching.", retryable: false }, requestId }, { status: 503 });

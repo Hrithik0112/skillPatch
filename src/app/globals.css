@@ -174,3 +174,18 @@ textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; resi
   .bench-title { align-items: start; flex-direction: column; }
   .notebook { min-width: 0; }
 }
+
+.repair { margin-top: 24px; }
+.repair fieldset { display: flex; flex-wrap: wrap; gap: 12px 20px; border: 1px solid var(--edge); margin: 16px 0; padding: 12px; }
+.repair .source-view { min-height: 0; padding: 14px; background: var(--base); border-radius: 8px; }
+.verification-list { padding: 0; list-style: none; }
+.verification-list li { border-top: 1px solid var(--edge); padding: 8px 0; }
+.verification-list small { display: block; color: var(--dim); overflow-wrap: anywhere; }
+.transfer { border-top: 1px solid var(--edge); margin-top: 20px; }
+.transfer .actions { margin-block: 12px; }
+.transfer button[aria-pressed=true] { background: var(--surface); }
+
+.voice-control { margin: 12px 0; }
+.voice-control small { display: block; margin-top: 5px; color: var(--dim); }
+.voice-control audio { max-width: 100%; }
+.voice-control p:empty { display: none; }

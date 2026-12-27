@@ -1,6 +1,8 @@
 "use client";
 
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
+import { RecordExplanation, SpokenHint } from "@/components/voice";
+import { Repair } from "@/components/repair";
 import { Header } from "@/components/header";
 import { Trace } from "@/components/trace";
 import { Button } from "@/components/ui/button";
@@ -9,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { raceScenario, runScenario, type TraceEvent } from "@/lib/lab/engine";
 
 type Feedback = {
+  locale: string;
   concepts: { id: string; status: "present" | "partial" | "missing"; evidence: string }[];
   feedback: string;
   nextQuestion: string;
@@ -45,7 +48,7 @@ export default function Lab() {
     for (const event of result.trace) {
       timers.current.push(setTimeout(() => {
         setEvents((current) => [...current, event]);
-        if (event.kind === "start") setQuery(event.query);
+        if (event.kind === "intent") setQuery(event.query);
         if (event.kind === "commit") {
           const city = raceScenario.requests.find((r) => r.id === event.requestId);
           setRendered(`${city?.query}: ${city?.result}`);
@@ -64,7 +67,7 @@ export default function Lab() {
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error?.message || "Coach request failed. Please retry.");
-      setFeedback(body as Feedback);
+      setFeedback({ ...body, locale } as Feedback);
     } catch (error) {
       setCoachError(error instanceof Error ? error.message : "Coach request failed. Please retry.");
     } finally { setCoaching(false); }
@@ -111,14 +114,16 @@ export default function Lab() {
         <aside className="notebook">
           <p className="context">Diagnosis</p><h2>Your field notes</h2>
           <p>Which response reached the screen last? Use the trace to explain why the wrong city appeared.</p>
+          <RecordExplanation disabled={coaching} onTranscript={transcript => setExplanation(draft => [draft, transcript].filter(Boolean).join("\n").slice(0, 2000))} />
           <label htmlFor="explanation">Your explanation</label>
           <Textarea id="explanation" value={explanation} maxLength={2000} onChange={e => setExplanation(e.target.value)} placeholder="I expected… but observed…" />
           <div className="coach-controls"><span>{explanation.length} / 2,000</span><label>Reply in <select value={locale} onChange={e => setLocale(e.target.value)}><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option></select></label></div>
           <Button disabled={coaching || !explanation.trim()} onClick={askCoach}>{coaching ? "Reviewing…" : "Ask the coach"}</Button>
         {coachError && <div className="error-message" role="alert">{coachError}</div>}
-        {feedback && <div className="feedback" aria-live="polite"><div className="feedback-top"><span className="live-badge"><i /> LIVE COACH</span><span>{feedback.model} · {(feedback.latencyMs / 1000).toFixed(1)}s</span></div><p className="feedback-text">{feedback.feedback}</p><div className="concept-list">{feedback.concepts.map((item) => <div className="concept" key={item.id}><span>{item.id}</span><b className={`status-${item.status}`}>{item.status}</b>{item.evidence && <q>{item.evidence}</q>}</div>)}</div><div className="question"><b>THINK ABOUT THIS</b><p>{feedback.nextQuestion}</p></div></div>}
+        {feedback && <div className="feedback" aria-live="polite"><div className="feedback-top"><span className="live-badge"><i /> LIVE COACH</span><span>{feedback.model} · {(feedback.latencyMs / 1000).toFixed(1)}s</span></div><p className="feedback-text">{feedback.feedback}</p><div className="concept-list">{feedback.concepts.map((item) => <div className="concept" key={item.id}><span>{item.id}</span><b className={`status-${item.status}`}>{item.status}</b>{item.evidence && <q>{item.evidence}</q>}</div>)}</div><div className="question"><b>THINK ABOUT THIS</b><p>{feedback.nextQuestion}</p><SpokenHint key={feedback.nextQuestion} text={feedback.nextQuestion} locale={feedback.locale} /></div></div>}
         </aside>
       </div>
+      <Repair />
     </main>
   </>;
 }
