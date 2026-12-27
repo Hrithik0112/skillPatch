@@ -2,6 +2,8 @@ import Link from "next/link";
 import DotGrid from "@/components/react-bits/DotGrid";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/header";
+import { CategoryIcon } from "@/components/category-icon";
+import { guideCategories } from "@/lib/docs-content";
 
 export default function Home() {
   return <>
@@ -30,13 +32,14 @@ export default function Home() {
           <article className="case-file"><span className="file-index">Lab 03</span><div><p className="context">Request handling</p><h3>One click, two tasks</h3><p>How does a slow save create duplicates?</p></div><Button variant="outline" asChild><Link href="/lab/duplicate-requests">Open case ↗</Link></Button></article>
         </div>
       </section>
-      <section className="database-feature notebook"><p className="context">NEW CATEGORY / DATABASES AND DATA ACCESS</p><h2>Go beneath the interface.</h2><p>Four labs covering N+1 queries, missing indexes, lost updates, and incomplete transactions.</p><Button variant="outline" asChild><Link href="/labs#database-category">Explore database labs ↗</Link></Button></section>
-      <section className="database-feature notebook"><p className="context">NEW CATEGORY / APIs AND EXTERNAL SERVICES</p><h2>Make every request count.</h2><p>Ten labs on retries, deadlines, concurrency, validation, contracts, pagination, and shared quotas.</p><Button variant="outline" asChild><Link href="/labs#api-category">Explore API labs ↗</Link></Button></section>
-      <section className="database-feature notebook"><p className="context">NEW CATEGORY / CACHING AND PERFORMANCE</p><h2>Find where the work piles up.</h2><p>Eight labs on cache correctness, origin load, eviction, responsiveness, resource cleanup, algorithms, and payload size.</p><Button variant="outline" asChild><Link href="/labs#performance-category">Explore performance labs ↗</Link></Button></section>
-      <section className="database-feature notebook"><p className="context">NEW CATEGORY / CONCURRENCY AND DISTRIBUTED SYSTEMS</p><h2>Follow what happens between services.</h2><p>Ten labs on race conditions, message delivery, replica freshness, queue pressure, fencing, clocks, and recovery.</p><Button variant="outline" asChild><Link href="/labs#distributed-category">Explore distributed systems labs ↗</Link></Button></section>
-      <section className="database-feature notebook"><p className="context">EXPANDED CATEGORY / FRONTEND AND APPLICATION STATE</p><h2>See the state behind the screen.</h2><p>Seven new labs on effects, cleanup, list keys, immutable updates, optimistic rollback, debouncing, and consistent filters, alongside the three original labs.</p><Button variant="outline" asChild><Link href="/labs#frontend-category">Explore frontend labs ↗</Link></Button></section>
-      <section className="database-feature notebook"><p className="context">NEW CATEGORY / SECURITY AND ACCESS CONTROL</p><h2>Check who can do what.</h2><p>Six labs on resource ownership, roles, parameterized queries, safe text rendering, credential exposure, and protected fields.</p><Button variant="outline" asChild><Link href="/labs#security-category">Explore security labs ↗</Link></Button></section>
-      <section className="database-feature notebook"><p className="context">NEW CATEGORY / DEPLOYMENT AND PRODUCTION RELIABILITY</p><h2>Keep serving through the change.</h2><p>Six labs on schema rollouts, environment configuration, readiness, graceful shutdown, overload, and observability.</p><Button variant="outline" asChild><Link href="/labs#reliability-category">Explore reliability labs ↗</Link></Button></section>
+      <section className="landing-category-section" aria-labelledby="landing-categories-title">
+        <div className="landing-labs-heading"><div><p className="context">EXPLORE THE LIBRARY</p><h2 id="landing-categories-title">Seven ways bugs hide.</h2></div><Button variant="outline" asChild><Link href="/docs">Read the field guide ↗</Link></Button></div>
+        <div className="landing-category-grid">{guideCategories.map(category => <Link className={`landing-category-card docs-tone-${category.icon}`} href={`/labs#${category.id}-category`} key={category.id}>
+          <CategoryIcon name={category.icon} />
+          <span className="landing-category-count">{String(category.entries.length).padStart(2, "0")} LABS</span>
+          <h3>{category.name}</h3><p>{category.summary}</p><span className="landing-category-link">Explore labs ↗</span>
+        </Link>)}</div>
+      </section>
     </main>
   </>;
 }
