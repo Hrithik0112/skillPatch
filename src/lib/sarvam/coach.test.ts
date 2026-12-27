@@ -9,6 +9,7 @@ import { frontendIds, frontendLabs } from "../labs/frontend";
 import { distributedIds, distributedLabs } from "../labs/distributed";
 import { performanceIds, performanceLabs } from "../labs/performance";
 import { apiIds, apiLabs } from "../labs/api";
+import { aiIds, aiLabs } from "../labs/ai";
 
 const explanation = "Mumbai returns first. Delhi overwrites it.";
 const input = { lessonId: "race-search", explanation, outputLocale: "en-IN", stage: "diagnose" };
@@ -132,6 +133,18 @@ describe("reliability lesson coaching", () => {
       const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
       expect(body.messages[0].content).toContain(reliabilityLabs[lessonId].concepts);
       expect(body.messages[0].content).toContain(reliabilityLabs[lessonId].description);
+    });
+  }
+});
+
+describe("AI engineering lesson coaching", () => {
+  for (const lessonId of aiIds) {
+    it(`uses the ${lessonId} rubric`, async () => {
+      mockProvider(providerFeedback);
+      await coach({ ...input, lessonId });
+      const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
+      expect(body.messages[0].content).toContain(aiLabs[lessonId].concepts);
+      expect(body.messages[0].content).toContain(aiLabs[lessonId].description);
     });
   }
 });

@@ -5,6 +5,7 @@ import { performanceIds, performanceLabs, type PerformanceId } from "./labs/perf
 import { distributedIds, distributedLabs, type DistributedId } from "./labs/distributed";
 import { securityIds, securityLabs, type SecurityId } from "./labs/security";
 import { reliabilityIds, reliabilityLabs, type ReliabilityId } from "./labs/reliability";
+import { aiIds, aiLabs, type AiId } from "./labs/ai";
 
 export const references = {
   reactEffects: { label: "React · Synchronizing with Effects", url: "https://react.dev/learn/synchronizing-with-effects" },
@@ -56,6 +57,14 @@ export const references = {
   kubernetesShutdown: { label: "Kubernetes · Pod termination", url: "https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/" },
   otelTraces: { label: "OpenTelemetry · Traces", url: "https://opentelemetry.io/docs/concepts/signals/traces/" },
   migration: { label: "Prisma · Expand and contract", url: "https://www.prisma.io/dataguide/types/relational/expand-and-contract-pattern" },
+  owaspPrompt: { label: "OWASP · Prompt injection", url: "https://genai.owasp.org/llmrisk/llm01-prompt-injection/" },
+  claudeCitations: { label: "Claude · Grounded citations", url: "https://platform.claude.com/docs/en/build-with-claude/citations" },
+  claudeContext: { label: "Claude · Context windows", url: "https://platform.claude.com/docs/en/build-with-claude/context-windows" },
+  openaiStructured: { label: "OpenAI · Structured outputs", url: "https://developers.openai.com/api/docs/guides/structured-outputs" },
+  owaspAgency: { label: "OWASP · Excessive agency", url: "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" },
+  pineconeVectors: { label: "Pinecone · Index data and vectors", url: "https://docs.pinecone.io/guides/indexes/index-data-overview" },
+  openaiEvals: { label: "OpenAI · Evaluation best practices", url: "https://developers.openai.com/api/docs/guides/evaluation-best-practices" },
+  owaspConsumption: { label: "OWASP · Unbounded consumption", url: "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/" },
 } as const;
 
 type ReferenceKey = keyof typeof references;
@@ -68,7 +77,7 @@ export type GuideCategory = {
   name: string;
   shortName: string;
   summary: string;
-  icon: "frontend" | "database" | "api" | "performance" | "distributed" | "security" | "reliability";
+  icon: "frontend" | "database" | "api" | "performance" | "distributed" | "security" | "reliability" | "ai";
   entries: GuideEntry[];
 };
 
@@ -148,6 +157,17 @@ const reliabilityGuide = {
   "observability": { problem: "An average latency number can hide slow requests and does not show which stage took time.", solution: "Correlate request IDs and spans, inspect latency distributions, and attach safe route and status context.", reference: "otelTraces" },
 } satisfies Record<ReliabilityId, Guide>;
 
+const aiGuide = {
+  "prompt-injection": { problem: "Instructions embedded in a retrieved document can try to override the trusted task and redirect an assistant.", solution: "Treat retrieved content as untrusted evidence and enforce tool and output policy in trusted code. Prompt boundaries reduce risk but cannot guarantee prevention.", reference: "owaspPrompt" },
+  "unsupported-answers": { problem: "A plausible answer or attached citation can make a claim that its source never supported.", solution: "Check that each important claim has relevant support. Abstain or retrieve more evidence when the source is missing, unrelated, or contradictory.", reference: "claudeCitations" },
+  "context-truncation": { problem: "Long conversation history can fill a context window before the current evidence is included.", solution: "Reserve room for the task and required passages, trim lower-priority history, and fail clearly if the essentials cannot fit.", reference: "claudeContext" },
+  "structured-output": { problem: "Model text can be malformed JSON or miss required fields even when it appears structured.", solution: "Parse and validate the entire schema before downstream use, and handle refusals, truncation, and transport errors.", reference: "openaiStructured" },
+  "tool-authorization": { problem: "A model may propose a tool call outside the user's scope or without needed approval.", solution: "Validate the call and enforce permissions, resource scope, and approval in trusted server code before any action.", reference: "owaspAgency" },
+  "embedding-mismatch": { problem: "A changed encoder can produce vectors with a different shape or meaning from those already stored in an index.", solution: "Version the embedding model and index together, check dimensions, and re-embed stored documents before switching traffic.", reference: "pineconeVectors" },
+  "eval-leakage": { problem: "Testing a prompt on the examples used to tune it can hide failures on unseen inputs.", solution: "Keep a held-out set, evaluate it separately, and base release decisions on representative unseen cases.", reference: "openaiEvals" },
+  "token-budget": { problem: "Unbounded prompt and output sizes can exceed a model's context or the application's resource allowance.", solution: "Count model-specific tokens, reserve output space, and reject or deliberately trim oversized inputs before inference.", reference: "owaspConsumption" },
+} satisfies Record<AiId, Guide>;
+
 export const guideCategories: GuideCategory[] = [
   {
     id: "frontend", name: "Frontend and application state", shortName: "Frontend", icon: "frontend",
@@ -165,4 +185,5 @@ export const guideCategories: GuideCategory[] = [
   { id: "distributed", name: "Concurrency and distributed systems", shortName: "Distributed systems", icon: "distributed", summary: "Preserve invariants across workers, queues, and services.", entries: buildEntries(distributedIds, distributedLabs, distributedGuide, "/lab/distributed") },
   { id: "security", name: "Security and access control", shortName: "Security", icon: "security", summary: "Enforce trust boundaries on the server and handle data safely.", entries: buildEntries(securityIds, securityLabs, securityGuide, "/lab/security") },
   { id: "reliability", name: "Deployment and production reliability", shortName: "Reliability", icon: "reliability", summary: "Keep deployments compatible, responsive, and diagnosable.", entries: buildEntries(reliabilityIds, reliabilityLabs, reliabilityGuide, "/lab/reliability") },
+  { id: "ai", name: "AI engineering", shortName: "AI systems", icon: "ai", summary: "Debug retrieval, model output, tool calls, evaluation, and cost boundaries.", entries: buildEntries(aiIds, aiLabs, aiGuide, "/lab/ai") },
 ];

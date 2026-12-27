@@ -16,7 +16,7 @@ export default function Home() {
         <div className="poster-type">
           <p className="context">The debugging practice room</p>
           <h1>Get inside<br />the bug.</h1>
-          <p className="summary">Reproduce bugs in interfaces and databases. Inspect the evidence, explain the cause, and verify your repair.</p>
+          <p className="summary">Reproduce bugs across the stack. Inspect the evidence, explain the cause, and verify your repair.</p>
           <Button asChild><Link href="/lab">Enter the lab <span aria-hidden="true">↗</span></Link></Button>
         </div>
         <figure className="orbit" aria-label="Two overlapping search requests. Mumbai finishes first, Delhi finishes last.">
@@ -33,7 +33,7 @@ export default function Home() {
         </div>
       </section>
       <section className="landing-category-section" aria-labelledby="landing-categories-title">
-        <div className="landing-labs-heading"><div><p className="context">EXPLORE THE LIBRARY</p><h2 id="landing-categories-title">Seven ways bugs hide.</h2></div><Button variant="outline" asChild><Link href="/docs">Read the field guide ↗</Link></Button></div>
+        <div className="landing-labs-heading"><div><p className="context">EXPLORE THE LIBRARY</p><h2 id="landing-categories-title">Eight ways bugs hide.</h2></div><Button variant="outline" asChild><Link href="/docs">Read the field guide ↗</Link></Button></div>
         <div className="landing-category-grid">{guideCategories.map(category => <Link className={`landing-category-card docs-tone-${category.icon}`} href={`/labs#${category.id}-category`} key={category.id}>
           <CategoryIcon name={category.icon} />
           <span className="landing-category-count">{String(category.entries.length).padStart(2, "0")} LABS</span>

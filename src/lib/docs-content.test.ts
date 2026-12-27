@@ -4,9 +4,9 @@ import { guideCategories, references } from "./docs-content";
 describe("field guide", () => {
   it("covers each numbered lab once and links to its simulation", () => {
     const entries = guideCategories.flatMap(category => category.entries);
-    expect(guideCategories).toHaveLength(7);
-    expect(entries).toHaveLength(54);
-    expect(entries.map(entry => Number(entry.number)).sort((a, b) => a - b)).toEqual(Array.from({ length: 54 }, (_, index) => index + 1));
+    expect(guideCategories).toHaveLength(8);
+    expect(entries).toHaveLength(62);
+    expect(entries.map(entry => Number(entry.number)).sort((a, b) => a - b)).toEqual(Array.from({ length: 62 }, (_, index) => index + 1));
     expect(new Set(entries.map(entry => entry.href)).size).toBe(entries.length);
     expect(entries.every(entry => entry.href.startsWith("/lab"))).toBe(true);
   });
