@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { coach } from "./coach";
+import { performanceIds, performanceLabs } from "../labs/performance";
 import { apiIds, apiLabs } from "../labs/api";
 
 const explanation = "Mumbai returns first. Delhi overwrites it.";
@@ -67,6 +68,18 @@ describe("coach provider contract", () => {
       const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
       expect(body.messages[0].content).toContain(apiLabs[lessonId].concepts);
       expect(body.messages[0].content).toContain(apiLabs[lessonId].description);
+    });
+  }
+});
+
+describe("performance lesson coaching", () => {
+  for (const lessonId of performanceIds) {
+    it(`uses the ${lessonId} rubric`, async () => {
+      mockProvider(providerFeedback);
+      await coach({ ...input, lessonId });
+      const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
+      expect(body.messages[0].content).toContain(performanceLabs[lessonId].concepts);
+      expect(body.messages[0].content).toContain(performanceLabs[lessonId].description);
     });
   }
 });

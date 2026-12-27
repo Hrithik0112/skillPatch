@@ -32,6 +32,7 @@ export default function Home() {
       </section>
       <section className="database-feature notebook"><p className="context">NEW CATEGORY / DATABASES AND DATA ACCESS</p><h2>Go beneath the interface.</h2><p>Four labs covering N+1 queries, missing indexes, lost updates, and incomplete transactions.</p><Button variant="outline" asChild><Link href="/labs#database-category">Explore database labs ↗</Link></Button></section>
       <section className="database-feature notebook"><p className="context">NEW CATEGORY / APIs AND EXTERNAL SERVICES</p><h2>Make every request count.</h2><p>Ten labs on retries, deadlines, concurrency, validation, contracts, pagination, and shared quotas.</p><Button variant="outline" asChild><Link href="/labs#api-category">Explore API labs ↗</Link></Button></section>
+      <section className="database-feature notebook"><p className="context">NEW CATEGORY / CACHING AND PERFORMANCE</p><h2>Find where the work piles up.</h2><p>Eight labs on cache correctness, origin load, eviction, responsiveness, resource cleanup, algorithms, and payload size.</p><Button variant="outline" asChild><Link href="/labs#performance-category">Explore performance labs ↗</Link></Button></section>
     </main>
   </>;
 }
