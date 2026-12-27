@@ -28,6 +28,7 @@ export default function Lab() {
   const [explanation, setExplanation] = useState("");
   const [locale, setLocale] = useState("en-IN");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [coachError, setCoachError] = useState("");
   const [coaching, setCoaching] = useState(false);
   const [view, setView] = useState<"trace" | "source">("trace");
@@ -36,7 +37,7 @@ export default function Lab() {
   const reset = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    setEvents([]); setQuery("—"); setRendered("No results yet"); setRunning(false); setFeedback(null); setCoachError("");
+    setEvents([]); setQuery("—"); setRendered("No results yet"); setRunning(false); setFeedback(null); setFeedbackOpen(false); setCoachError("");
   };
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -59,7 +60,7 @@ export default function Lab() {
   };
 
   const askCoach = async () => {
-    setCoaching(true); setFeedback(null); setCoachError("");
+    setCoaching(true); setFeedback(null); setFeedbackOpen(false); setCoachError("");
     try {
       const response = await fetch("/api/coach", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -68,6 +69,7 @@ export default function Lab() {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error?.message || "Coach request failed. Please retry.");
       setFeedback({ ...body, locale } as Feedback);
+      setFeedbackOpen(true);
     } catch (error) {
       setCoachError(error instanceof Error ? error.message : "Coach request failed. Please retry.");
     } finally { setCoaching(false); }
@@ -119,10 +121,19 @@ export default function Lab() {
           <Textarea id="explanation" value={explanation} maxLength={2000} onChange={e => setExplanation(e.target.value)} placeholder="I expected… but observed…" />
           <div className="coach-controls"><span>{explanation.length} / 2,000</span><label>Reply in <select value={locale} onChange={e => setLocale(e.target.value)}><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option></select></label></div>
           <Button disabled={coaching || !explanation.trim()} onClick={askCoach}>{coaching ? "Reviewing…" : "Ask the coach"}</Button>
+          {feedback && !feedbackOpen && <Button variant="outline" onClick={() => setFeedbackOpen(true)}>View coach feedback</Button>}
         {coachError && <div className="error-message" role="alert">{coachError}</div>}
-        {feedback && <div className="feedback" aria-live="polite"><div className="feedback-top"><span className="live-badge"><i /> LIVE COACH</span><span>{feedback.model} · {(feedback.latencyMs / 1000).toFixed(1)}s</span></div><p className="feedback-text">{feedback.feedback}</p><div className="concept-list">{feedback.concepts.map((item) => <div className="concept" key={item.id}><span>{item.id}</span><b className={`status-${item.status}`}>{item.status}</b>{item.evidence && <q>{item.evidence}</q>}</div>)}</div><div className="question"><b>THINK ABOUT THIS</b><p>{feedback.nextQuestion}</p><SpokenHint key={feedback.nextQuestion} text={feedback.nextQuestion} locale={feedback.locale} /></div></div>}
         </aside>
       </div>
+      {feedback && feedbackOpen && <section className="coach-feedback-panel" aria-label="Coach feedback" aria-live="polite">
+        <div className="coach-feedback-heading">
+          <div className="feedback-top"><span className="live-badge"><i /> LIVE COACH</span><span>{feedback.model} · {(feedback.latencyMs / 1000).toFixed(1)}s</span></div>
+          <button className="coach-feedback-close" onClick={() => setFeedbackOpen(false)} aria-label="Close coach feedback">×</button>
+        </div>
+        <p className="feedback-text">{feedback.feedback}</p>
+        <div className="concept-list">{feedback.concepts.map((item) => <div className="concept" key={item.id}><span>{item.id}</span><b className={`status-${item.status}`}>{item.status}</b>{item.evidence && <q>{item.evidence}</q>}</div>)}</div>
+        <div className="question"><b>THINK ABOUT THIS</b><p>{feedback.nextQuestion}</p><SpokenHint key={feedback.nextQuestion} text={feedback.nextQuestion} locale={feedback.locale} /></div>
+      </section>}
       <Repair />
     </main>
   </>;

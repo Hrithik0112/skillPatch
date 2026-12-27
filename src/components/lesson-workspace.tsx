@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import { Header } from "@/components/header";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { RecordExplanation, SpokenHint } from "@/components/voice";
+
+type LessonId = "stale-closures" | "duplicate-requests";
+type Feedback = {
+  concepts: { id: string; status: "present" | "partial" | "missing"; evidence: string }[];
+  feedback: string;
+  nextQuestion: string;
+  model: string;
+  latencyMs: number;
+};
+
+export function LessonWorkspace({ lessonId, number, title, topic, prompt, children, checks }: {
+  lessonId: LessonId;
+  number: string;
+  title: string;
+  topic: string;
+  prompt: string;
+  children: ReactNode;
+  checks: ReactNode;
+}) {
+  const [explanation, setExplanation] = useState("");
+  const [locale, setLocale] = useState("en-IN");
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function askCoach() {
+    setBusy(true); setError(""); setFeedback(null); setFeedbackOpen(false);
+    try {
+      const response = await fetch("/api/coach", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId, explanation, outputLocale: locale }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error?.message || "Coach request failed. Please retry.");
+      setFeedback(body as Feedback); setFeedbackOpen(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Coach request failed. Please retry.");
+    } finally { setBusy(false); }
+  }
+
+  return <>
+    <Header lab />
+    <main className="container bench">
+      <div className="bench-title">
+        <div><p className="context">Lab {number} / {topic}</p><h1>{title}</h1></div>
+        <Link className="all-labs-link" href="/labs">All labs ↗</Link>
+      </div>
+      <nav className="lesson-tabs" aria-label="Choose a lab">
+        <Link href="/lab">01 · Search race</Link>
+        <Link href="/lab/stale-closures" aria-current={lessonId === "stale-closures" ? "page" : undefined}>02 · Stale closures</Link>
+        <Link href="/lab/duplicate-requests" aria-current={lessonId === "duplicate-requests" ? "page" : undefined}>03 · Duplicate requests</Link>
+      </nav>
+      <p className="lesson-prompt">{prompt}</p>
+      <div className="workbench">
+        <section className="instrument lesson-simulation" aria-label="Interactive simulation">{children}</section>
+        <aside className="notebook">
+          <p className="context">Diagnosis</p><h2>Your field notes</h2>
+          <p>Explain what happened and why. You can type or record your answer.</p>
+          <RecordExplanation disabled={busy} onTranscript={text => setExplanation(draft => [draft, text].filter(Boolean).join("\n").slice(0, 2000))} />
+          <label htmlFor="lesson-explanation">Your explanation</label>
+          <Textarea id="lesson-explanation" value={explanation} maxLength={2000} onChange={event => setExplanation(event.target.value)} placeholder="I expected… but observed…" />
+          <div className="coach-controls"><span>{explanation.length} / 2,000</span><label>Reply in <select value={locale} onChange={event => setLocale(event.target.value)}><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option></select></label></div>
+          <Button disabled={busy || !explanation.trim()} onClick={askCoach}>{busy ? "Reviewing…" : "Ask the coach"}</Button>
+          {feedback && !feedbackOpen && <Button variant="outline" onClick={() => setFeedbackOpen(true)}>View coach feedback</Button>}
+          {error && <p className="error-message" role="alert">{error}</p>}
+        </aside>
+      </div>
+      <section className="repair notebook lesson-checks"><h2>Repair and verify</h2>{checks}</section>
+      {feedback && feedbackOpen && <section className="coach-feedback-panel" aria-label="Coach feedback" aria-live="polite">
+        <div className="coach-feedback-heading"><div className="feedback-top"><span className="live-badge"><i /> LIVE COACH</span><span>{feedback.model} · {(feedback.latencyMs / 1000).toFixed(1)}s</span></div><button className="coach-feedback-close" onClick={() => setFeedbackOpen(false)} aria-label="Close coach feedback">×</button></div>
+        <p className="feedback-text">{feedback.feedback}</p>
+        <div className="concept-list">{feedback.concepts.map(item => <div className="concept" key={item.id}><span>{item.id}</span><b className={`status-${item.status}`}>{item.status}</b>{item.evidence && <q>{item.evidence}</q>}</div>)}</div>
+        <div className="question"><b>THINK ABOUT THIS</b><p>{feedback.nextQuestion}</p><SpokenHint key={feedback.nextQuestion} text={feedback.nextQuestion} locale={locale} /></div>
+      </section>}
+    </main>
+  </>;
+}
