@@ -97,3 +97,17 @@ The category at `/labs#distributed-category` contains ten routes under `/lab/dis
 - `partial-failure`: compensate completed workflow steps and retry a failed refund.
 
 Each has four deterministic scenarios, traces, original and repaired snippets, invariant checks, and a dedicated Sarvam rubric. These models do not run actual services, queues, or distributed locks. Events are full snapshots, not deltas; the backpressure example permits the producer to wait; lock fencing assumes reliably ordered tokens enforced atomically by the resource. Outbox and deduplication do not promise exactly-once external effects. Compensation models eventual recovery with durable pending state, not a global atomic transaction.
+
+## Frontend and application state labs
+
+The category at `/labs#frontend-category` groups the three original labs (search races, stale closures, duplicate submissions) with seven new routes under `/lab/frontend/`:
+
+- `effect-loops`: unstable object dependencies and repeated state writes.
+- `effect-cleanup`: clear intervals across repeated visits and navigation.
+- `list-keys`: keep local drafts with their item IDs through reordering, insertion, and removal.
+- `state-mutation`: compare same-reference state mutations with immutable updates.
+- `optimistic-rollback`: reconcile sequential optimistic operations after rejection.
+- `debounce`: cancel superseded timers while preserving searches after pauses.
+- `state-sources`: keep URL, selected filter, and loaded rows consistent.
+
+Each new lab includes four scenarios, an illustrative UI-state preview, traces, repair choices, verification, and its own Sarvam rubric. These are deterministic models of React behavior and event scheduling; they do not trigger real render loops, leaked intervals, or network requests. Effect counts assume committed renders without development Strict Mode replays. Mutation models a same-reference setter bailout without unrelated rerenders. Optimistic mutations are sequential; overlapping operations require operation-aware reconciliation. Debouncing does not itself solve races between requests that have already started.
