@@ -25,6 +25,7 @@ export const references = {
   pgExplain: { label: "PostgreSQL · EXPLAIN", url: "https://www.postgresql.org/docs/current/sql-explain.html" },
   pgIsolation: { label: "PostgreSQL · Transaction isolation", url: "https://www.postgresql.org/docs/current/transaction-iso.html" },
   pgTransactions: { label: "PostgreSQL · Transactions", url: "https://www.postgresql.org/docs/current/tutorial-transactions.html" },
+  pgLocks: { label: "PostgreSQL · Explicit locking and deadlocks", url: "https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-DEADLOCKS" },
   pgStandby: { label: "PostgreSQL · Warm standby", url: "https://www.postgresql.org/docs/current/warm-standby.html" },
   prismaQuery: { label: "Prisma · Query optimization", url: "https://www.prisma.io/docs/orm/prisma-client/queries/query-optimization-performance" },
   stripeIdempotency: { label: "Stripe · Idempotent requests", url: "https://docs.stripe.com/api/idempotent_requests" },
@@ -52,6 +53,8 @@ export const references = {
   owaspSql: { label: "OWASP · SQL injection prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" },
   owaspXss: { label: "OWASP · XSS prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" },
   owaspSecrets: { label: "OWASP · Secrets management", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
+  owaspCsrf: { label: "OWASP · CSRF prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" },
+  owaspSsrf: { label: "OWASP · SSRF prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" },
   twelveFactor: { label: "The Twelve-Factor App · Config", url: "https://12factor.net/config" },
   kubernetesProbes: { label: "Kubernetes · Health probes", url: "https://kubernetes.io/docs/concepts/workloads/pods/probes/" },
   kubernetesShutdown: { label: "Kubernetes · Pod termination", url: "https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/" },
@@ -65,6 +68,8 @@ export const references = {
   pineconeVectors: { label: "Pinecone · Index data and vectors", url: "https://docs.pinecone.io/guides/indexes/index-data-overview" },
   openaiEvals: { label: "OpenAI · Evaluation best practices", url: "https://developers.openai.com/api/docs/guides/evaluation-best-practices" },
   owaspConsumption: { label: "OWASP · Unbounded consumption", url: "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/" },
+  reactHydration: { label: "React · hydrateRoot", url: "https://react.dev/reference/react-dom/client/hydrateRoot" },
+  owaspAiDisclosure: { label: "OWASP · Sensitive information disclosure", url: "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/" },
 } as const;
 
 type ReferenceKey = keyof typeof references;
@@ -86,6 +91,7 @@ function buildEntries<Id extends string>(ids: readonly Id[], labs: Record<Id, La
 }
 
 const frontendGuide = {
+  "hydration-mismatch": { problem: "The browser's first React render produces text different from the HTML already generated on the server.", solution: "Use a stable server snapshot for the first client render and read browser-only values after hydration in an effect.", reference: "reactHydration" },
   "effect-loops": { problem: "A new object in the dependency array changes identity on every render. The effect writes state, causing another render and another effect run.", solution: "Depend on the primitive value the effect actually needs, or derive render data without an effect.", reference: "reactDependencies" },
   "effect-cleanup": { problem: "An interval or subscription survives navigation because its effect never releases it. Each visit adds another active callback.", solution: "Return cleanup from the effect and remove the exact timer or listener created during setup.", reference: "reactEffects" },
   "list-keys": { problem: "Index keys tie component state to positions. When items move, a draft or checkbox can appear on a different row.", solution: "Use a stable ID from the item as the key so React keeps state with the same entity.", reference: "reactKeys" },
@@ -96,6 +102,7 @@ const frontendGuide = {
 } satisfies Record<FrontendId, Guide>;
 
 const databaseGuide = {
+  deadlocks: { problem: "Two transactions hold different locks and wait for each other's next lock, forming a cycle that aborts one transaction.", solution: "Acquire shared rows in one consistent order across code paths and retry the whole transaction when the database reports a deadlock.", reference: "pgLocks" },
   "n-plus-one": { problem: "A list first loads parents, then loads children once per parent. Query count and network round trips grow with the list.", solution: "Batch related reads or use a suitable join, then group children by parent while keeping parents with no matches.", reference: "prismaQuery" },
   "missing-index": { problem: "A lookup on an unindexed column may scan a growing table to find one row.", solution: "Inspect the query plan and add a useful index for the filter. Weigh read gains against storage and write costs.", reference: "pgExplain" },
   "lost-updates": { problem: "Two workers read the same value, calculate replacements, and overwrite one another's increment.", solution: "Update the stored value atomically or use a lock/version check within a suitable transaction.", reference: "pgIsolation" },
@@ -140,6 +147,8 @@ const distributedGuide = {
 } satisfies Record<DistributedId, Guide>;
 
 const securityGuide = {
+  csrf: { problem: "A forged cross-site request can carry the victim's session cookie and trigger a state change without their intent.", solution: "Validate a session-bound CSRF token on state changes, and use SameSite, origin, and Fetch Metadata controls as defense in depth.", reference: "owaspCsrf" },
+  ssrf: { problem: "A server that fetches a user-selected URL can be led toward loopback, cloud metadata, or a destination reached through redirects.", solution: "Map approved resource IDs to server-controlled destinations, reject unsafe redirects, and restrict network egress.", reference: "owaspSsrf" },
   "resource-ownership": { problem: "An authenticated caller changes a resource ID and reads another user's document.", solution: "Scope each read and write by trusted user and tenant identity on the server.", reference: "owaspObject" },
   "role-checks": { problem: "A hidden admin button does not prevent a direct request, and a client-supplied role can be forged.", solution: "Check capabilities from the trusted server session for every privileged operation.", reference: "owaspFunction" },
   "parameterized-queries": { problem: "Concatenated input can become SQL syntax rather than a literal search value.", solution: "Bind values with the database driver's parameter API; handle identifiers and authorization separately.", reference: "owaspSql" },
@@ -158,6 +167,7 @@ const reliabilityGuide = {
 } satisfies Record<ReliabilityId, Guide>;
 
 const aiGuide = {
+  "data-leakage": { problem: "An AI pipeline can disclose personal or tenant-private text through a provider prompt, retrieval context, log, or generated response.", solution: "Minimize provider inputs, scope retrieval to the caller, keep private text out of logs, and enforce output scope in trusted code.", reference: "owaspAiDisclosure" },
   "prompt-injection": { problem: "Instructions embedded in a retrieved document can try to override the trusted task and redirect an assistant.", solution: "Treat retrieved content as untrusted evidence and enforce tool and output policy in trusted code. Prompt boundaries reduce risk but cannot guarantee prevention.", reference: "owaspPrompt" },
   "unsupported-answers": { problem: "A plausible answer or attached citation can make a claim that its source never supported.", solution: "Check that each important claim has relevant support. Abstain or retrieve more evidence when the source is missing, unrelated, or contradictory.", reference: "claudeCitations" },
   "context-truncation": { problem: "Long conversation history can fill a context window before the current evidence is included.", solution: "Reserve room for the task and required passages, trim lower-priority history, and fail clearly if the essentials cannot fit.", reference: "claudeContext" },

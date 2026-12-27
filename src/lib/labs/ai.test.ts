@@ -49,4 +49,10 @@ describe("AI engineering repairs", () => {
   it("rejects unknown scenario inputs", () => {
     expect(() => simulateAi("prompt-injection", true, 20)).toThrow("Unknown scenario");
   });
+  it("keeps private text out of each simulated AI boundary", () => {
+    for (const input of [1, 2, 3]) {
+      expect(simulateAi("data-leakage", false, input).value).toBe(1);
+      expect(simulateAi("data-leakage", true, input).preview).toContain("Private content disclosed: no");
+    }
+  });
 });

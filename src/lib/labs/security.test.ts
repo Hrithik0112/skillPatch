@@ -43,4 +43,18 @@ describe("security policy repairs", () => {
     expect(result.preview).toEqual(["Display name: Asha Rao", "City: Delhi", "Role: member", "Owner: user-a", "Verified: false"]);
     expect(simulateSecurity("mass-assignment", false, 1)).toMatchObject({ value: 1, correct: false });
   });
+  it("blocks forged cookie-authenticated state changes", () => {
+    expect(simulateSecurity("csrf", true, 0).value).toBe(200);
+    for (const input of [1, 2, 3]) {
+      expect(simulateSecurity("csrf", false, input).value).toBe(200);
+      expect(simulateSecurity("csrf", true, input).value).toBe(403);
+    }
+  });
+  it("blocks unapproved destinations without fetching a URL", () => {
+    for (const input of [1, 2, 3]) {
+      const result = simulateSecurity("ssrf", true, input);
+      expect(result).toMatchObject({ value: 403, correct: true });
+      expect(result.trace).toContain("No URL is fetched by this simulation.");
+    }
+  });
 });

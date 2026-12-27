@@ -40,4 +40,11 @@ describe("frontend state repairs", () => {
     expect(simulateFrontend("state-sources", true, 1).preview).toEqual(["URL: ?status=paid", "Selected filter: paid", "Rows loaded for: paid"]);
     expect(simulateFrontend("state-sources", false, 1).correct).toBe(false);
   });
+  it("matches the server snapshot before applying browser-only updates", () => {
+    for (const input of [1, 2, 3]) {
+      expect(simulateFrontend("hydration-mismatch", false, input).value).toBe(1);
+      expect(simulateFrontend("hydration-mismatch", true, input)).toMatchObject({ value: 0, correct: true });
+    }
+    expect(simulateFrontend("hydration-mismatch", true, 1).preview).toContain("After hydration: Hello, Asha");
+  });
 });
