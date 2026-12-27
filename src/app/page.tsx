@@ -22,10 +22,13 @@ export default function Home() {
           <figcaption><span>A / Delhi</span><span>B / Mumbai</span></figcaption>
         </figure>
       </section>
-      <section className="case-file">
-        <span className="file-index">Lab 01</span>
-        <div><p className="context">Asynchronous JavaScript</p><h2>The search that lies</h2><p>Why does a search for Mumbai show India Gate?</p></div>
-        <Button variant="outline" asChild><Link href="/lab">Open case ↗</Link></Button>
+      <section className="landing-labs" aria-label="Featured labs">
+        <div className="landing-labs-heading"><div><p className="context">THE CASE FILES</p><h2>Three small bugs. Better instincts.</h2></div><Button variant="outline" asChild><Link href="/labs">Browse all labs ↗</Link></Button></div>
+        <div className="landing-labs-grid">
+          <article className="case-file"><span className="file-index">Lab 01</span><div><p className="context">Asynchronous JavaScript</p><h3>The search that lies</h3><p>Why does a search for Mumbai show India Gate?</p></div><Button variant="outline" asChild><Link href="/lab">Open case ↗</Link></Button></article>
+          <article className="case-file"><span className="file-index">Lab 02</span><div><p className="context">React state</p><h3>The callback remembers</h3><p>Why do two delayed increments become one?</p></div><Button variant="outline" asChild><Link href="/lab/stale-closures">Open case ↗</Link></Button></article>
+          <article className="case-file"><span className="file-index">Lab 03</span><div><p className="context">Request handling</p><h3>One click, two tasks</h3><p>How does a slow save create duplicates?</p></div><Button variant="outline" asChild><Link href="/lab/duplicate-requests">Open case ↗</Link></Button></article>
+        </div>
       </section>
     </main>
   </>;

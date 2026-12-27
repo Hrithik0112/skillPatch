@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 
 export const inputSchema = z.object({
-  lessonId: z.literal("race-search"),
+  lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests"]),
   explanation: z.string().trim().min(1).max(2000),
   outputLocale: z.enum(["en-IN", "hi-IN"]).default("en-IN"),
   stage: z.enum(["diagnose", "transfer"]).default("diagnose"),
@@ -45,10 +45,24 @@ const jsonSchema = {
 
 export type CoachRequest = z.infer<typeof inputSchema>;
 
-const rubric = `C1: requests run asynchronously and may overlap. C2: a newer query can resolve before an earlier one. C3: a stale older response can overwrite current UI state. C4: a latest-request guard. Mark partial if the learner identifies that the code never checks whether a response belongs to the latest request. Mark present if they explicitly propose checking identity before applying a response. Mark missing if neither idea appears (bonus).`;
+const lessonRubrics = {
+  "race-search": {
+    context: "Delhi starts first. Mumbai starts later and resolves first. Delhi then overwrites the screen.",
+    rubric: "C1: requests run asynchronously and may overlap. C2: a newer query can resolve before an earlier one. C3: a stale older response can overwrite current UI state. C4: a latest-request guard. Mark partial if the learner identifies that the code never checks whether a response belongs to the latest request. Mark present if they explicitly propose checking identity before applying a response. Mark missing if neither idea appears (bonus).",
+  },
+  "stale-closures": {
+    context: "Two increment callbacks are scheduled before either runs. Each callback was created when count was zero. Both use setCount(count + 1), so both write one instead of reaching two.",
+    rubric: "C1: a callback closes over state from the render where it was created. C2: state may change before a delayed callback runs. C3: multiple callbacks can write from the same old value and lose an update. C4: use a functional state update or another way to read the latest value. Credit concepts only when the learner states them.",
+  },
+  "duplicate-requests": {
+    context: "A Save button sends a create-task request. Two clicks arrive while the first request is still pending, so two tasks are created.",
+    rubric: "C1: repeated clicks can start overlapping requests. C2: each create request can cause a separate side effect. C3: a slow network can lead a user to click again while the first request is pending. C4: prevent duplicate in-flight work by disabling or guarding the action, or use an idempotency key. Credit concepts only when the learner states them.",
+  },
+} as const;
 
 export async function coach(raw: unknown) {
   const input = inputSchema.parse(raw);
+  const lesson = lessonRubrics[input.lessonId];
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) throw new Error("SARVAM_NOT_CONFIGURED");
   const model = process.env.SARVAM_CHAT_MODEL || "sarvam-105b";
@@ -68,8 +82,8 @@ export async function coach(raw: unknown) {
           "Return all six keys in this schema: " + JSON.stringify(jsonSchema),
           "Feedback should describe what the learner understood. Write one follow-up question that helps them reason about the bug. Do not provide the repair.",
           "Choose the feedback and question language using this locale: " + input.outputLocale,
-          "Lesson context: Delhi starts first. Mumbai starts later and resolves first. Delhi then overwrites the screen.",
-          rubric,
+          "Lesson context: " + lesson.context,
+          lesson.rubric,
         ].join("\n") },
         { role: "user", content: input.explanation },
       ],

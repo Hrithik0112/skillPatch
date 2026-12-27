@@ -1,6 +1,12 @@
 # SkillPatch
 
-SkillPatch is an interactive debugging lab for learning why asynchronous search results can arrive out of order. Run the bug, inspect the request timeline, explain what happened, choose a patch, and verify it against seven deterministic scenarios. Then apply the same idea to a profile-switching exercise. Completion is saved on the current browser.
+SkillPatch is an interactive debugging practice room. Each lab lets learners reproduce a bug, inspect what happened, explain it to the coach, choose a patch, and verify the fix against deterministic scenarios.
+
+## Labs
+
+- **The search that lies:** an older search result overwrites the newest result; repair it with a request identity guard, then transfer the idea to profile switching.
+- **The callback remembers:** delayed React callbacks capture old state and lose an increment; compare captured values, functional updates, and a ref to the latest value.
+- **One click, two tasks:** overlapping Save requests create duplicates after a double-click; prevent repeated in-flight submissions.
 
 ## Run locally
 
