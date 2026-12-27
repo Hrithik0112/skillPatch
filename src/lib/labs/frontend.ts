@@ -1,8 +1,14 @@
-export const frontendIds = ["effect-loops", "effect-cleanup", "list-keys", "state-mutation", "optimistic-rollback", "debounce", "state-sources"] as const;
+export const frontendIds = ["effect-loops", "effect-cleanup", "list-keys", "state-mutation", "optimistic-rollback", "debounce", "state-sources", "hydration-mismatch"] as const;
 export type FrontendId = typeof frontendIds[number];
 type Scenario = { label: string; input: number; expected: number };
 type Lesson = { number: string; title: string; description: string; metric: string; broken: string; fixed: string; code: [string, string]; concepts: string; scenarios: Scenario[] };
 export const frontendLabs: Record<FrontendId, Lesson> = {
+  "hydration-mismatch": {
+    number: "66", title: "The page changed while it woke up", description: "The server HTML and the browser's first render disagree. Use the same initial snapshot, then read browser-only values after hydration.", metric: "Initial render mismatches", broken: "Read changing or browser-only values during render", fixed: "Hydrate from a stable server snapshot",
+    code: ["function Greeting() {\n  const name = typeof window === 'undefined'\n    ? 'Guest' : localStorage.getItem('name') ?? 'Guest';\n  return <p>{name}</p>;\n  // The first browser render can differ from server HTML.\n}", "function Greeting({ initialName }) {\n  const [name, setName] = useState(initialName);\n  useEffect(() => {\n    setName(localStorage.getItem('name') ?? initialName);\n  }, [initialName]);\n  return <p>{name}</p>;\n}\n// Server and first client render share initialName."],
+    concepts: "C1: hydration attaches React to server-rendered HTML. C2: the first client render must match that server snapshot. C3: browser-only storage, time, locale, or random values read during render can cause mismatches. C4: render a stable initial value and update browser-only data after hydration; do not silence a real mismatch without understanding it.",
+    scenarios: ["Stable server prop", "Browser-only saved name", "Client locale formats a date", "Random ID generated in render"].map((label, input) => ({ label, input, expected: 0 })),
+  },
   "effect-loops": {
     number: "36", title: "The effect that triggered itself", description: "An effect depends on a fresh options object and writes a new state object every time. Depend on the primitive value actually used by the effect.", metric: "Effect runs in observation window", broken: "Depend on a new object every render", fixed: "Depend on the stable primitive",
     code: ["const options = { roomId };\nuseEffect(() => {\n  setConnection({ roomId: options.roomId });\n}, [options]);", "useEffect(() => {\n  setConnection({ roomId });\n}, [roomId]);\n// Include actual reactive dependencies.\n// Derive values during render when no effect is needed."],
@@ -54,11 +60,20 @@ export const frontendLinks = [
 ];
 export type FrontendObservation = { value: number; correct: boolean; trace: string[]; preview: string[] };
 export function simulateFrontend(id: FrontendId, repaired: boolean, input: number): FrontendObservation {
+  if (!Number.isInteger(input) || !frontendLabs[id].scenarios.some(scenario => scenario.input === input)) throw new Error("Unknown scenario");
   let value = 0;
   let correct = true;
   const trace: string[] = [];
   const preview: string[] = [];
   switch (id) {
+    case "hydration-mismatch": {
+      const server = ["Hello, Guest", "Hello, Guest", "Date: 01/02/2026", "Item id: stable-1"][input];
+      const browserFirst = repaired ? server : [server, "Hello, Asha", "Date: 02/01/2026", "Item id: random-7"][input];
+      value = Number(server !== browserFirst);
+      correct = value === 0;
+      trace.push(`Server HTML: ${server}.`, `First browser render: ${browserFirst}.`, repaired ? "Browser-only values update in an effect after hydration." : value ? "Initial markup differs; hydration reports a mismatch." : "Initial markup agrees.", "The model compares text snapshots; it does not invoke React hydration.");
+      preview.push(`Server: ${server}`, `First browser render: ${browserFirst}`, `After hydration: ${repaired && input === 1 ? "Hello, Asha" : browserFirst}`); break;
+    }
     case "effect-loops": {
       let previousDependency: unknown;
       let connection: object | undefined;

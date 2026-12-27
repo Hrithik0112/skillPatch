@@ -1,4 +1,4 @@
-export const securityIds = ["resource-ownership", "role-checks", "parameterized-queries", "safe-rendering", "secret-exposure", "mass-assignment"] as const;
+export const securityIds = ["resource-ownership", "role-checks", "parameterized-queries", "safe-rendering", "secret-exposure", "mass-assignment", "csrf", "ssrf"] as const;
 export type SecurityId = typeof securityIds[number];
 type Scenario = { label: string; input: number; expected: number };
 type Lesson = { number: string; title: string; description: string; metric: string; broken: string; fixed: string; code: [string, string]; concepts: string; scenarios: Scenario[] };
@@ -39,10 +39,23 @@ export const securityLabs: Record<SecurityId, Lesson> = {
     concepts: "C1: a request can include properties hidden by the normal form. C2: copying the entire body can change roles, ownership, or verification. C3: allowlist and validate editable fields on the server. C4: field-level authorization complements resource authorization; reject or deliberately strip protected properties.",
     scenarios: [0, 1, 2, 3].map(input => ({ label: ["Update display name and city", "Include a role change", "Include an owner change", "Include verification status"][input], input, expected: 0 })),
   },
+  csrf: {
+    number: "64", title: "The browser sent a request nobody chose", description: "A cookie-authenticated action accepts a forged cross-site request. Require a session-bound CSRF token for state changes, with origin controls as defense in depth.", metric: "State change status", broken: "Trust the session cookie alone", fixed: "Verify a session-bound CSRF token",
+    code: ["const session = await requireSession(request);\nawait updateEmail(session.userId, body.email);\n// A cross-site form can carry the browser's cookie.", "const session = await requireSession(request);\nif (!verifyCsrfToken(session, request.headers.get('x-csrf-token')))\n  return forbidden();\nawait updateEmail(session.userId, body.email);\n// Also use SameSite cookies and origin/Fetch Metadata checks."],
+    concepts: "C1: browsers can attach session cookies to forged requests. C2: a cookie proves a session, not user intent for a state change. C3: require an unpredictable token bound to the session and validate it server-side. C4: SameSite, origin, and Fetch Metadata checks add defense in depth; safe methods must not change state.",
+    scenarios: ["Own form with a valid token", "Cross-site form without a token", "Expired token from an old session", "Attacker-supplied token"].map((label, input) => ({ label, input, expected: input === 0 ? 200 : 403 })),
+  },
+  ssrf: {
+    number: "65", title: "The preview server fetched the wrong place", description: "A preview endpoint follows a user-controlled destination. Map resource IDs to approved destinations and reject redirects to unapproved locations.", metric: "Preview fetch status", broken: "Fetch any supplied URL", fixed: "Fetch only approved destinations",
+    code: ["const response = await fetch(request.url);\nreturn preview(response);\n// User input controls the server's destination.", "const target = approvedResources[request.resourceId];\nif (!target) return forbidden();\ntry {\n  const response = await fetch(target, { redirect: 'error' });\n  return preview(response);\n} catch { return forbidden(); }\n// Restrict network egress and handle DNS changes in real systems."],
+    concepts: "C1: a server fetching a user-chosen URL can reach places the user cannot. C2: loopback, metadata services, and redirects can cross the intended network boundary. C3: choose destinations from a server-controlled allowlist rather than trusting a URL string. C4: block redirects and enforce network egress controls; hostname checks alone can be bypassed by DNS changes.",
+    scenarios: ["Approved public preview", "Loopback service URL", "Cloud metadata URL", "Approved URL redirects internally"].map((label, input) => ({ label, input, expected: input === 0 ? 200 : 403 })),
+  },
 };
 export const demoCredentialMarker = "DEMO_NOT_A_REAL_CREDENTIAL";
 export type SecurityObservation = { value: number; correct: boolean; trace: string[]; preview: string[] };
 export function simulateSecurity(id: SecurityId, repaired: boolean, input: number): SecurityObservation {
+  if (!Number.isInteger(input) || !securityLabs[id].scenarios.some(scenario => scenario.input === input)) throw new Error("Unknown scenario");
   let value = 0;
   let correct = true;
   const trace: string[] = [];
@@ -101,6 +114,21 @@ export function simulateSecurity(id: SecurityId, repaired: boolean, input: numbe
       correct = value === 0 && editableKeys.every(key => !(key in body) || updated[key] === (body as Record<string, unknown>)[key]);
       trace.push("Resource ownership already authorized for this fictional profile.", `Request body: ${JSON.stringify(body)}.`, repaired ? "Deliberately strip unknown/protected fields and validate editable strings." : "Copy every submitted property into the profile.", `${value} protected field(s) changed.`);
       preview.push(`Display name: ${updated.displayName}`, `City: ${updated.city}`, `Role: ${updated.role}`, `Owner: ${updated.ownerId}`, `Verified: ${updated.verified}`); break;
+    }
+    case "csrf": {
+      const validToken = input === 0;
+      value = repaired && !validToken ? 403 : 200;
+      correct = value === (validToken ? 200 : 403);
+      trace.push("Fictional email-change request with a session cookie.", `CSRF token: ${["valid for this session", "missing", "expired", "not issued for this session"][input]}.`, repaired ? "Server validates the token before the state change." : "Server trusts the cookie without checking request intent.", value === 200 ? "Email change accepted in the model." : "Email change blocked in the model.");
+      preview.push(`HTTP ${value}`, `Email changed: ${value === 200 ? "yes" : "no"}`); break;
+    }
+    case "ssrf": {
+      const target = ["approved public resource", "loopback service", "metadata service", "internal redirect target"][input];
+      const approved = input === 0;
+      value = repaired && !approved ? 403 : 200;
+      correct = value === (approved ? 200 : 403);
+      trace.push(`Requested destination: ${target}.`, repaired ? approved ? "Server maps the resource ID to an approved destination." : "Destination is not approved, or a redirect is rejected." : "Server follows the user-influenced destination.", "No URL is fetched by this simulation.");
+      preview.push(`HTTP ${value}`, `Server fetch attempted: ${value === 200 ? "yes, simulated" : "no"}`); break;
     }
   }
   return { value, correct, trace, preview };

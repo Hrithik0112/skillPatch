@@ -21,4 +21,11 @@ describe("database teaching scenarios", () => {
     expect(simulateDatabase("transactions", true, 25, false).value).toBe(150);
     expect(simulateDatabase("transactions", false, 25, false).value).toBe(150);
   });
+  it("avoids the modeled lock cycle by acquiring rows in one order", () => {
+    for (const pairs of [1, 2, 3, 5]) {
+      expect(simulateDatabase("deadlocks", false, pairs).value).toBe(pairs);
+      expect(simulateDatabase("deadlocks", true, pairs)).toMatchObject({ value: 0, expected: 0 });
+    }
+    expect(() => simulateDatabase("deadlocks", true, 10)).toThrow("Unknown scenario");
+  });
 });

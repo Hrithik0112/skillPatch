@@ -10,6 +10,7 @@ import { distributedIds, distributedLabs } from "../labs/distributed";
 import { performanceIds, performanceLabs } from "../labs/performance";
 import { apiIds, apiLabs } from "../labs/api";
 import { aiIds, aiLabs } from "../labs/ai";
+import { databaseLabs } from "../labs/database";
 
 const explanation = "Mumbai returns first. Delhi overwrites it.";
 const input = { lessonId: "race-search", explanation, outputLocale: "en-IN", stage: "diagnose" };
@@ -147,4 +148,14 @@ describe("AI engineering lesson coaching", () => {
       expect(body.messages[0].content).toContain(aiLabs[lessonId].description);
     });
   }
+});
+
+describe("database deadlock coaching", () => {
+  it("uses the lock-order rubric", async () => {
+    mockProvider(providerFeedback);
+    await coach({ ...input, lessonId: "deadlocks" });
+    const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
+    expect(body.messages[0].content).toContain(databaseLabs.deadlocks.concepts);
+    expect(body.messages[0].content).toContain(databaseLabs.deadlocks.description);
+  });
 });

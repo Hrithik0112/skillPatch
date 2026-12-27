@@ -8,5 +8,5 @@ export function generateStaticParams() {
 export default async function Page({ params }: { params: Promise<{ lesson: string }> }) {
   const { lesson } = await params;
   if (!databaseIds.includes(lesson as DatabaseId)) notFound();
-  return <DatabaseLab id={lesson as DatabaseId} />;
+  return <DatabaseLab key={lesson} id={lesson as DatabaseId} />;
 }
