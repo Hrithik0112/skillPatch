@@ -4,25 +4,25 @@ import { Button } from "@/components/ui/button";
 import { Header } from "@/components/header";
 import { CategoryIcon } from "@/components/category-icon";
 import { guideCategories } from "@/lib/docs-content";
+import { HeroIllustration } from "@/components/hero-illustration";
 
 export default function Home() {
+  const labCount = guideCategories.reduce((total, category) => total + category.entries.length, 0);
   return <>
     <Header />
     <main className="container cover">
-      <section className="poster">
+      <section className="poster" aria-labelledby="hero-title">
         <div className="poster-field" aria-hidden="true">
           <DotGrid dotSize={2} gap={13} baseColor="#877e70" activeColor="#ff7247" />
         </div>
         <div className="poster-type">
-          <p className="context">The debugging practice room</p>
-          <h1>Get inside<br />the bug.</h1>
-          <p className="summary">Reproduce bugs across the stack. Inspect the evidence, explain the cause, and verify your repair.</p>
-          <Button asChild><Link href="/lab">Enter the lab <span aria-hidden="true">↗</span></Link></Button>
+          <p className="context">Small labs. Real engineering problems.</p>
+          <h1 id="hero-title">Bugs happen.<br /><em>Learn the fix.</em></h1>
+          <p className="summary">From a stale React state to an AI answer without a source. Reproduce the failure, follow the trace, and prove your repair works.</p>
+          <div className="hero-actions"><Button asChild><Link href="/labs">Explore {labCount} labs <span aria-hidden="true">↗</span></Link></Button><Link className="hero-guide-link" href="/docs">Read the field guide <span aria-hidden="true">↗</span></Link></div>
+          <p className="hero-footnote">{guideCategories.length} categories <span>·</span> Run labs without an API key <span>·</span> Optional AI coaching</p>
         </div>
-        <figure className="orbit" aria-label="Two overlapping search requests. Mumbai finishes first, Delhi finishes last.">
-          <div className="coil coil-a" /><div className="coil coil-b" />
-          <figcaption><span>A / Delhi</span><span>B / Mumbai</span></figcaption>
-        </figure>
+        <HeroIllustration />
       </section>
       <section className="landing-labs" aria-label="Featured labs">
         <div className="landing-labs-heading"><div><p className="context">THE CASE FILES</p><h2>Real bugs. Better instincts.</h2></div><Button variant="outline" asChild><Link href="/labs">Browse all labs ↗</Link></Button></div>
