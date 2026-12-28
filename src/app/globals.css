@@ -130,11 +130,6 @@ textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; resi
 .poster-type a { pointer-events: auto; }
 .poster h1 { font: 510 clamp(64px, 7.7vw, 110px)/.91 Georgia, serif; letter-spacing: -.075em; }
 .poster .summary { max-width: 32ch; color: #343c35; }
-.orbit { position: relative; width: 86%; height: clamp(255px, 30vw, 385px); margin: 0; pointer-events: none; }
-.coil { position: absolute; width: 65%; height: 77%; border-radius: 50%; transform: rotate(-32deg); }
-.coil-a { top: 0; left: 3%; background: repeating-radial-gradient(ellipse at center, transparent 0 4px, #243e33 5px 7px, transparent 8px 10px); }
-.coil-b { bottom: 8%; right: 0; background: repeating-radial-gradient(ellipse at center, transparent 0 4px, #c44c27 5px 7px, transparent 8px 10px); }
-.orbit figcaption { position: absolute; inset: auto 0 -7px; display: flex; justify-content: space-around; font: 12px var(--mono); }
 .case-file { padding: 34px 0; display: grid; grid-template-columns: 90px 1fr auto; gap: 22px; align-items: center; }
 .case-file .context { margin-bottom: 6px; }
 .case-file h2 { margin-bottom: 7px; }
@@ -168,7 +163,7 @@ textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; resi
 @media (max-width: 760px) {
   .poster, .workbench { grid-template-columns: 1fr; }
   .poster-type { padding: 31px 25px 12px; }
-  .orbit { justify-self: end; width: min(72%,320px); height: 202px; margin: 0 8% 30px; }
+
   .case-file { grid-template-columns: 1fr auto; gap: 12px; }
   .file-index { grid-column: 1/-1; justify-self: start; }
   .bench-title { align-items: start; flex-direction: column; }
@@ -429,4 +424,62 @@ textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; resi
 @media (max-width: 480px) {
   .app-header nav { gap: 12px; }
   .app-header nav a:last-child { display: none; }
+}
+
+/* The landing workbench shares the lab's paper, ink, and signal colors. */
+.poster { grid-template-columns: 1.05fr 1fr; min-height: 590px; }
+.poster-type { padding: 48px 20px 48px 48px; }
+.poster h1 { font-size: clamp(58px, 6.2vw, 88px); line-height: .98; letter-spacing: -.065em; }
+.poster h1 em { color: #a3482c; font-weight: inherit; }
+.poster .summary { max-width: 39ch; font-size: 16px; margin-block: 24px; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.hero-guide-link { font-size: 13px; border-bottom: 1px solid #8b9488; padding-block: 8px; }
+.hero-footnote { margin-top: 24px; max-width: 40ch; font: 11px/1.9 var(--mono); color: #535c51; }
+.hero-footnote span { padding-inline: 3px; }
+.debug-map { position: relative; width: calc(100% - 26px); max-width: 520px; aspect-ratio: 520 / 500; margin: 30px 26px 30px 0; }
+.debug-map-label { position: absolute; top: 1%; left: 5%; right: 5%; display: flex; align-items: center; gap: 8px; font: 10px var(--mono); color: #515d50; }
+.debug-map-label > span:last-child { margin-left: auto; }
+.debug-live-dot { width: 6px; height: 6px; background: #627e56; border-radius: 50%; }
+.debug-wires { position: absolute; top: 5%; width: 100%; height: 86%; overflow: visible; }
+.debug-wires path { stroke: #9daca0; stroke-width: 1.5; }
+.debug-wires circle { fill: #637c63; }
+.debug-wires .debug-signal { stroke: #c25e39; stroke-width: 2; stroke-dasharray: 5 125; animation: workbench-signal 9s linear infinite; }
+.debug-node { position: absolute; display: flex; flex-direction: column; align-items: center; width: 39%; padding: 4px 4px 12px; border: 1px solid #bfbfb0; border-radius: 12px; background: #f6f3e9; box-shadow: 0 8px 20px #343c3510; }
+.debug-node .category-icon { width: 86px; height: 86px; margin-top: -16px; }
+.debug-node span { font: 9px var(--mono); color: #65705f; letter-spacing: .05em; }
+.debug-node strong { margin-top: 5px; font-size: 10px; font-weight: 500; text-align: center; }
+.debug-node-frontend { top: 12%; left: 2%; transform: rotate(-5deg); }
+.debug-node-database { top: 10%; right: 2%; transform: rotate(5deg); }
+.debug-node-api { bottom: 12%; left: 2%; transform: rotate(-4deg); }
+.debug-node-ai { bottom: 10%; right: 2%; transform: rotate(5deg); }
+.debug-core { position: absolute; top: 35%; left: 20%; width: 60%; padding: 16px; border: 1px solid #496054; border-radius: 12px; color: #f6f4e9; background: #263d32; box-shadow: 0 12px 0 -6px #9ba58d, 0 20px 38px #263d3225; transform: rotate(-3deg); }
+.debug-core-head { display: flex; align-items: center; justify-content: space-between; font: 9px var(--mono); color: #c5d3bc; border-bottom: 1px solid #627465; padding-bottom: 8px; }
+.debug-core-mark { color: #ffae7f; font: 24px/.7 var(--mono); }
+.debug-trace { display: grid; grid-template-columns: 18px 1fr 95px; align-items: center; gap: 10px 7px; padding-block: 16px; font: 10px var(--mono); }
+.debug-trace > span { color: #a9bca4; font-size: 9px; }
+.debug-trace i { height: 3px; background: #eb9a71; border-radius: 4px; }
+.debug-trace i:nth-of-type(2) { width: 70%; background: #99b8a4; }
+.debug-trace i:nth-of-type(3) { width: 90%; background: #c4df9f; }
+.debug-trace b { font-weight: 400; }
+.debug-pass { display: flex; gap: 7px; padding: 9px; border: 1px solid #7d9772; border-radius: 5px; color: #d7edb7; font: 10px var(--mono); }
+.debug-pass > span:last-child { margin-left: auto; }
+.debug-map figcaption { position: absolute; bottom: 0; width: 100%; text-align: center; font: italic 16px Georgia, serif; color: #56634f; }
+@keyframes workbench-signal { to { stroke-dashoffset: -520; } }
+@media (max-width: 900px) and (min-width: 761px) {
+  .poster-type { padding-left: 28px; }
+  .debug-core { left: 12%; width: 76%; }
+  .debug-node strong { font-size: 9px; }
+}
+@media (max-width: 760px) {
+  .poster { grid-template-columns: 1fr; }
+  .poster-type { padding: 34px 25px 18px; }
+  .poster h1 { font-size: clamp(53px, 11vw, 76px); }
+  .debug-map { width: calc(100% - 36px); aspect-ratio: 520 / 650; margin: 18px auto 30px; }
+  .debug-core { width: 80%; left: 10%; top: 36%; }
+  .debug-node { width: 42%; }
+}
+@media (max-width: 380px) {
+  .debug-core { padding: 12px; }
+  .debug-node .category-icon { width: 66px; height: 66px; }
+  .debug-node strong { font-size: 8px; }
 }
