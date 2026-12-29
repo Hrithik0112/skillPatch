@@ -12,7 +12,7 @@ import { aiIds, aiLabs } from "../labs/ai";
 export const inputSchema = z.object({
   lessonId: z.enum(["race-search", "stale-closures", "duplicate-requests", ...databaseIds, ...apiIds, ...performanceIds, ...distributedIds, ...frontendIds, ...securityIds, ...reliabilityIds, ...aiIds]),
   explanation: z.string().trim().min(1).max(2000),
-  outputLocale: z.enum(["en-IN", "hi-IN"]).default("en-IN"),
+  outputLocale: z.enum(["en-IN", "hi-IN", "hi-Latn"]).default("en-IN"),
   stage: z.enum(["diagnose", "transfer"]).default("diagnose"),
 }).strict();
 
@@ -105,7 +105,7 @@ export async function coach(raw: unknown) {
           "For each concept use present for explicit evidence, partial for incomplete reasoning, or missing for no evidence. Copy a short exact quote from the learner answer in its original script, punctuation and casing. Use an empty evidence string if there is no exact quote. Never translate or paraphrase evidence.",
           "Return all six keys in this schema: " + JSON.stringify(jsonSchema),
           "Feedback should describe what the learner understood. Write one follow-up question that helps them reason about the bug. Do not provide the repair.",
-          "Choose the feedback and question language using this locale: " + input.outputLocale,
+          "Choose the feedback and question language using this locale: " + input.outputLocale + (input.outputLocale === "hi-Latn" ? ". Use natural Hinglish (Hindi mixed with English), written in Latin script." : ""),
           "Lesson context: " + lesson.context,
           lesson.rubric,
         ].join("\n") },

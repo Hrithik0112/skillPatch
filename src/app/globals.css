@@ -483,3 +483,24 @@ textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; resi
   .debug-node .category-icon { width: 66px; height: 66px; }
   .debug-node strong { font-size: 8px; }
 }
+
+/* Voice notes share the paper surfaces and signal accent of the workbench. */
+.voice-spinner { display: inline-block; flex: none; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: voice-turn .8s linear infinite; }
+@keyframes voice-turn { to { transform: rotate(360deg); } }
+.record-dot { width: 8px; height: 8px; border-radius: 50%; background: #bb4c2f; }
+.record-active { border-color: #bb4c2f; }
+.hint-player { margin-top: 12px; padding: 16px; border: 1px solid var(--edge); border-radius: 12px; background: var(--base); }
+.hint-player-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 11px var(--mono); color: var(--dim); }
+.hint-player-heading .context { margin: 0; font-size: 10px; }
+.hint-player .hint-transcript { margin: 16px 0; color: var(--ink); font-size: 16px; line-height: 1.9; overflow-wrap: anywhere; }
+.spoken-word { border-radius: 3px; padding-block: 2px; }
+.spoken-word.current { color: #fffdf5; background: #315649; box-shadow: 0 0 0 3px #315649; }
+.hint-transport { display: flex; gap: 12px; align-items: center; padding-top: 12px; border-top: 1px solid var(--edge); }
+.hint-play { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border: 0; border-radius: 50%; background: #263a32; color: #fffdf5; cursor: pointer; }
+.hint-seek { min-width: 0; flex: 1; }
+.hint-seek input { display: block; width: 100%; margin: 0; accent-color: #315649; cursor: pointer; }
+.hint-times { display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--dim); margin-top: 4px; }
+.hint-transport select { padding: 5px; font: 11px var(--mono); }
+.hint-player > small { display: block; margin-top: 12px; font-size: 11px; color: var(--dim); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .voice-spinner { animation: none; border-style: dotted; } }
