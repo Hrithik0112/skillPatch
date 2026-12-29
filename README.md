@@ -9,10 +9,22 @@ Start with the [practice library](https://skillpatch.vercel.app/labs) or read th
 ## What you can do
 
 1. Run the original implementation and inspect what went wrong.
-2. Write or record your diagnosis. With a Sarvam API key configured, the coach assesses four concepts and asks a follow-up question. You can request feedback in English or Hindi and play a spoken hint.
+2. Write or record your diagnosis. With a Sarvam API key configured, the coach assesses four concepts and asks a follow-up question. You can request feedback in English, Hindi, or Hinglish and play a spoken hint with synchronized word highlighting.
 3. Choose a repair, replay the scenario, and run verification against multiple cases.
 
 The simulations use deterministic teaching models. They do not run a real database, make external requests, or execute model-selected tools. The Sarvam coaching and voice features are separate live services.
+
+## Sarvam products used
+
+| Product | Model | Role in SkillPatch |
+| --- | --- | --- |
+| Sarvam 105B | `sarvam-105b` | Assesses the learner's explanation against four lesson concepts and returns feedback plus a follow-up question in the selected language. |
+| Saaras | `saaras:v4` | Transcribes recorded explanations into editable text and produces word timestamps for generated hints. |
+| Bulbul | `bulbul:v4-flash` | Generates spoken coaching hints in English, Hindi, and Hinglish. |
+
+The player prepares the complete hint transcript before playback and uses Saaras timestamps to highlight each spoken word. A prepared hint normally uses two provider requests: speech generation and transcription. If timing is unavailable, the audio remains playable with static text. API credentials stay in server environment variables.
+
+## Lab library
 
 | Category | Labs |
 | --- | ---: |
