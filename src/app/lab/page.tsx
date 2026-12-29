@@ -1,7 +1,7 @@
 "use client";
 
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
-import { RecordExplanation, SpokenHint } from "@/components/voice";
+import { RecordExplanation, SpokenHint, VoiceSpinner } from "@/components/voice";
 import { Repair } from "@/components/repair";
 import { Header } from "@/components/header";
 import { Trace } from "@/components/trace";
@@ -119,8 +119,8 @@ export default function Lab() {
           <RecordExplanation disabled={coaching} onTranscript={transcript => setExplanation(draft => [draft, transcript].filter(Boolean).join("\n").slice(0, 2000))} />
           <label htmlFor="explanation">Your explanation</label>
           <Textarea id="explanation" value={explanation} maxLength={2000} onChange={e => setExplanation(e.target.value)} placeholder="I expected… but observed…" />
-          <div className="coach-controls"><span>{explanation.length} / 2,000</span><label>Reply in <select value={locale} onChange={e => setLocale(e.target.value)}><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option></select></label></div>
-          <Button disabled={coaching || !explanation.trim()} onClick={askCoach}>{coaching ? "Reviewing…" : "Ask the coach"}</Button>
+          <div className="coach-controls"><span>{explanation.length} / 2,000</span><label>Reply in <select value={locale} onChange={e => setLocale(e.target.value)}><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="hi-Latn">Hinglish</option></select></label></div>
+          <Button disabled={coaching || !explanation.trim()} onClick={askCoach}>{coaching && <VoiceSpinner />}{coaching ? "Reviewing…" : "Ask the coach"}</Button>
           {feedback && !feedbackOpen && <Button variant="outline" onClick={() => setFeedbackOpen(true)}>View coach feedback</Button>}
         {coachError && <div className="error-message" role="alert">{coachError}</div>}
         </aside>
@@ -132,7 +132,7 @@ export default function Lab() {
         </div>
         <p className="feedback-text">{feedback.feedback}</p>
         <div className="concept-list">{feedback.concepts.map((item) => <div className="concept" key={item.id}><span>{item.id}</span><b className={`status-${item.status}`}>{item.status}</b>{item.evidence && <q>{item.evidence}</q>}</div>)}</div>
-        <div className="question"><b>THINK ABOUT THIS</b><p>{feedback.nextQuestion}</p><SpokenHint key={feedback.nextQuestion} text={feedback.nextQuestion} locale={feedback.locale} /></div>
+        <div className="question"><b>THINK ABOUT THIS</b><SpokenHint key={feedback.nextQuestion + feedback.locale} text={feedback.nextQuestion} locale={feedback.locale} /></div>
       </section>}
       <Repair />
     </main>
